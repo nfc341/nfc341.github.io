@@ -1,0 +1,877 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>كيان للتسويق العقاري | Kayan Real Estate</title>
+<meta name="description" content="كيان للتسويق العقاري — شقق بيع وإيجار جديد وقديم، أراضي، فيلل، عمارات ومحلات. ابعتلنا طلبك وإحنا نلاقيلك العقار المناسب.">
+<meta name="theme-color" content="#05080f">
+<meta property="og:title" content="كيان للتسويق العقاري">
+<meta property="og:description" content="شقق، أراضي، فيلل، عمارات ومحلات — بيع وإيجار">
+<meta property="og:image" content="https://nfc341.github.io/kayan/logo.jpg">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="كيان">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap">
+<script src="https://cdn.onesignal.com/sdks/web/v16/OneSignalSDK.page.js" defer></script>
+<style>
+:root{
+  --bg:#05080f; --tx:#eefcff; --mut:rgba(220,245,255,.62);
+  --c1:#00e5ff; --c2:#14b8a6; --c3:#3b82f6; --c4:#8b5cf6;
+  --grad:linear-gradient(120deg,#00e5ff,#3b82f6 45%,#8b5cf6);
+  --card:rgba(255,255,255,.06); --card2:rgba(255,255,255,.1); --line:rgba(120,230,255,.18);
+  --glow:0 0 22px rgba(0,229,255,.35);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{font-family:'Cairo',system-ui,sans-serif;background:var(--bg);color:var(--tx);overflow-x:hidden}
+a{color:inherit;text-decoration:none}
+button,input,select,textarea{font-family:inherit}
+button{cursor:pointer}
+.hidden{display:none!important}
+svg.ic{width:20px;height:20px;flex:none}
+
+/* ===== خلفية الأضواء المتداخلة ===== */
+.aurora{position:fixed;inset:0;z-index:-1;overflow:hidden;background:radial-gradient(ellipse at 50% 0%,#0a1a2a 0%,var(--bg) 60%)}
+.aurora i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.55;mix-blend-mode:screen;animation:float 18s ease-in-out infinite}
+.aurora i:nth-child(1){width:70vw;height:70vw;background:var(--c1);top:-20vw;right:-15vw}
+.aurora i:nth-child(2){width:60vw;height:60vw;background:var(--c4);bottom:-10vw;left:-20vw;animation-delay:-6s;opacity:.45}
+.aurora i:nth-child(3){width:55vw;height:55vw;background:var(--c3);top:35%;left:20%;animation-delay:-12s;opacity:.35}
+.aurora i:nth-child(4){width:40vw;height:40vw;background:var(--c2);top:10%;left:-10vw;animation-delay:-3s;opacity:.35}
+@keyframes float{0%,100%{transform:translate(0,0) scale(1)}33%{transform:translate(8vw,6vh) scale(1.15)}66%{transform:translate(-6vw,-4vh) scale(.9)}}
+.aurora::after{pointer-events:none;content:"";position:absolute;inset:0;background:rgba(5,8,15,.55)}
+
+/* ===== شاشة الفتح ===== */
+.splash{position:fixed;inset:0;z-index:100;background:#05080f url(splash.jpg) center/cover no-repeat;display:flex;align-items:flex-end;justify-content:center;transition:opacity .6s,visibility .6s}
+.splash.out{opacity:0;visibility:hidden}
+.splash .bar{width:58%;height:4px;border-radius:9px;background:rgba(255,255,255,.12);margin-bottom:12vh;overflow:hidden;box-shadow:var(--glow)}
+.splash .bar b{display:block;height:100%;width:0;background:var(--grad);animation:load 5s linear forwards}
+@keyframes load{to{width:100%}}
+
+/* ===== الهيدر ===== */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top));background:rgba(5,8,15,.55);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+.top .logo{width:42px;height:42px;border-radius:12px;background:url(icon-192.png) center/cover;box-shadow:var(--glow);border:1px solid var(--line)}
+.top .t{flex:1;line-height:1.25}
+.top .t b{display:block;font-size:16px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.top .t small{font-size:11.5px;color:var(--mut)}
+.icb{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--tx);display:grid;place-items:center;position:relative}
+.icb .dot{position:absolute;top:8px;left:9px;width:8px;height:8px;border-radius:50%;background:var(--c1);box-shadow:0 0 8px var(--c1)}
+
+.wrap{max-width:560px;margin:0 auto;padding:14px 16px 110px}
+.view{display:none;animation:fade .35s}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ===== عناصر عامة ===== */
+.glass{background:var(--card);border:1px solid var(--line);border-radius:20px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.sec-t{display:flex;align-items:center;justify-content:space-between;margin:22px 2px 12px}
+.sec-t h2{font-size:18px;font-weight:800}
+.sec-t a,.sec-t button{font-size:13px;color:var(--c1);background:none;border:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 18px;border-radius:14px;border:0;background:var(--grad);color:#fff;font-weight:700;font-size:15px;box-shadow:0 6px 24px rgba(0,180,255,.3);transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:var(--card2);border:1px solid var(--line);box-shadow:none}
+.btn.wa{background:linear-gradient(120deg,#25d366,#14b8a6)}
+.btn.block{width:100%}
+.btn.sm{padding:9px 13px;font-size:13.5px;border-radius:11px}
+.btn.del{background:rgba(239,68,68,.15);color:#fca5a5;border:1px solid rgba(239,68,68,.35);box-shadow:none}
+.mut{color:var(--mut)}
+.inp{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--tx);font-size:15px;outline:none}
+.inp:focus{border-color:var(--c1);box-shadow:0 0 0 3px rgba(0,229,255,.15)}
+select.inp option{background:#0b1220;color:#fff}
+textarea.inp{resize:vertical;min-height:80px;line-height:1.8}
+label.l{display:block;font-size:13px;color:var(--mut);margin:10px 2px 6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;padding:8px 15px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:13.5px;font-weight:600;white-space:nowrap}
+.chip.on{background:var(--grad);border-color:transparent;box-shadow:var(--glow)}
+
+/* ===== الرئيسية ===== */
+.hero{padding:22px 18px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-1px;border-radius:20px;padding:1px;background:var(--grad);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:.8;pointer-events:none}
+.hero h1{font-size:22px;line-height:1.5;font-weight:800}
+.hero h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut);font-size:14px;margin-top:6px;line-height:1.8}
+.search{display:flex;gap:8px;margin-top:14px}
+.search .inp{flex:1}
+.search .btn{padding:0 16px}
+.deals{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.deals button{padding:11px 6px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--tx);font-weight:700;font-size:13.5px}
+.deals button:active{background:var(--grad)}
+
+.cats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.cat{padding:16px 6px 12px;text-align:center;border-radius:18px;background:var(--card);border:1px solid var(--line);color:var(--tx);position:relative;overflow:hidden}
+.cat::after{pointer-events:none;content:"";position:absolute;width:60px;height:60px;border-radius:50%;background:var(--c1);filter:blur(30px);opacity:.25;top:-20px;left:50%;transform:translateX(-50%)}
+.cat svg{width:30px;height:30px;color:var(--c1);filter:drop-shadow(0 0 6px rgba(0,229,255,.6))}
+.cat b{display:block;font-size:13.5px;margin-top:6px}
+.cat small{font-size:11px;color:var(--mut)}
+
+.hscroll{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none;margin:0 -16px;padding-inline:16px}
+.hscroll::-webkit-scrollbar{display:none}
+.hscroll .item{flex:0 0 78%;scroll-snap-align:start}
+
+/* ===== كارت العقار ===== */
+.list{display:grid;gap:14px}
+.item{border-radius:20px;overflow:hidden;background:var(--card);border:1px solid var(--line);position:relative;cursor:pointer;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.item .ph{aspect-ratio:16/10;background:linear-gradient(135deg,rgba(0,229,255,.25),rgba(139,92,246,.3)) center/cover no-repeat;position:relative;display:grid;place-items:center}
+.item .ph>svg{width:54px;height:54px;color:rgba(255,255,255,.55)}
+.item .ph.has>svg{display:none}
+.badges{position:absolute;top:10px;right:10px;display:flex;gap:6px;flex-wrap:wrap}
+.bdg{padding:4px 10px;border-radius:999px;font-size:11.5px;font-weight:700;background:rgba(5,8,15,.7);border:1px solid var(--line);backdrop-filter:blur(8px)}
+.bdg.deal{background:var(--grad);border:0}
+.bdg.old{background:linear-gradient(120deg,#f59e0b,#ef4444);border:0}
+.bdg.st{background:rgba(239,68,68,.85);border:0}
+.fav{position:absolute;top:10px;left:10px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(5,8,15,.6);color:#fff;display:grid;place-items:center;backdrop-filter:blur(8px)}
+.fav.on{color:#ff4d8d}
+.fav.on svg{fill:currentColor}
+.item .bd{padding:12px 14px 14px}
+.item .pr{font-size:18px;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.item .pr small{font-size:12px;-webkit-text-fill-color:var(--mut)}
+.item h3{font-size:15px;margin:2px 0 6px;line-height:1.6}
+.item .loc{font-size:12.5px;color:var(--mut);display:flex;align-items:center;gap:4px}
+.item .loc svg{width:14px;height:14px}
+.specs{display:flex;gap:12px;flex-wrap:wrap;margin-top:8px;font-size:12.5px;color:var(--mut)}
+.specs span{display:flex;align-items:center;gap:4px}
+.specs svg{width:15px;height:15px;color:var(--c1)}
+.empty{text-align:center;padding:40px 10px;color:var(--mut)}
+.empty svg{width:48px;height:48px;color:var(--c1);opacity:.6;margin-bottom:8px}
+
+/* ===== الفلاتر ===== */
+.filters{padding:12px;margin-bottom:12px}
+.frow{display:flex;gap:8px;margin-top:8px}
+.frow .inp{padding:10px 12px;font-size:14px}
+.count{font-size:13px;color:var(--mut);margin:4px 2px 10px}
+
+/* ===== الطلبات ===== */
+.tabs2{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:5px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin-bottom:12px}
+.tabs2 button{padding:11px;border-radius:12px;border:0;background:none;color:var(--tx);font-weight:700}
+.tabs2 button.on{background:var(--grad);box-shadow:var(--glow)}
+.form{padding:16px}
+
+/* ===== تواصل ===== */
+.office{padding:20px;text-align:center}
+.office .lg{width:120px;height:120px;border-radius:28px;margin:0 auto 12px;background:url(logo.jpg) center/cover;box-shadow:0 0 30px rgba(0,229,255,.45);border:1px solid var(--line)}
+.office h2{font-size:20px}
+.office p{color:var(--mut);font-size:14px;line-height:1.9;margin-top:8px}
+.clist{display:grid;gap:10px;margin-top:14px}
+.crow{display:flex;align-items:center;gap:12px;padding:13px 14px}
+.crow .ci{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:var(--grad);flex:none;box-shadow:var(--glow)}
+.crow .ci.g{background:linear-gradient(120deg,#25d366,#14b8a6)}
+.crow .ci.f{background:linear-gradient(120deg,#1877f2,#3b82f6)}
+.crow div{flex:1}
+.crow b{display:block;font-size:15px}
+.crow small{color:var(--mut);font-size:12.5px}
+
+.notif{display:flex;align-items:center;gap:12px;padding:14px;margin-top:14px}
+.notif .ni{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:var(--grad);flex:none;box-shadow:var(--glow);animation:ring 2.4s ease-in-out infinite}
+@keyframes ring{0%,80%,100%{transform:rotate(0)}85%{transform:rotate(-14deg)}90%{transform:rotate(12deg)}95%{transform:rotate(-8deg)}}
+.notif div{flex:1}
+.notif b{display:block;font-size:14.5px}
+.notif small{color:var(--mut);font-size:12.5px}
+
+.foot{text-align:center;margin-top:26px;font-size:12px;color:var(--mut)}
+
+/* ===== الشريط السفلي ===== */
+.nav{position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;justify-content:space-around;padding:8px 6px;padding-bottom:max(8px,env(safe-area-inset-bottom));background:rgba(5,8,15,.75);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border-top:1px solid var(--line)}
+.nav button{flex:1;background:none;border:0;color:var(--mut);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:600;padding:4px 0;position:relative}
+.nav button svg{width:23px;height:23px}
+.nav button.on{color:var(--c1)}
+.nav button.on svg{filter:drop-shadow(0 0 8px var(--c1))}
+.nav button.on::before{content:"";position:absolute;top:-9px;width:34px;height:3px;border-radius:9px;background:var(--grad);box-shadow:var(--glow)}
+.nav .mid{transform:translateY(-14px)}
+.nav .mid span.b{width:54px;height:54px;border-radius:18px;background:var(--grad);display:grid;place-items:center;color:#fff;box-shadow:0 8px 24px rgba(0,180,255,.45)}
+
+/* ===== النافذة السفلية ===== */
+.shbg{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:40;opacity:0;visibility:hidden;transition:.3s}
+.shbg.show{opacity:1;visibility:visible}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-height:88vh;overflow:auto;background:#0b1220;border-radius:24px 24px 0 0;border-top:1px solid var(--line);padding:10px 16px 26px;transform:translateY(105%);transition:transform .35s cubic-bezier(.2,.8,.2,1);box-shadow:0 -10px 40px rgba(0,229,255,.15)}
+.sheet.full{max-height:94vh;height:94vh}
+.sheet.show{transform:none}
+.sheet .grab{width:44px;height:5px;border-radius:9px;background:rgba(255,255,255,.2);margin:4px auto 10px}
+.sheet .x{position:sticky;top:0;float:left;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--card2);color:#fff;z-index:3}
+.sheet h2{font-size:19px;margin:4px 0 12px;display:flex;align-items:center;gap:8px}
+@media(min-width:700px){.sheet{max-width:560px;margin:0 auto}}
+
+/* تفاصيل العقار */
+.gal{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;margin:0 -16px 12px;padding:0 16px;scrollbar-width:none}
+.gal::-webkit-scrollbar{display:none}
+.gal div{flex:0 0 92%;aspect-ratio:4/3;border-radius:18px;background:center/cover no-repeat;scroll-snap-align:center;border:1px solid var(--line)}
+.gal .noimg{display:grid;place-items:center;background:linear-gradient(135deg,rgba(0,229,255,.25),rgba(139,92,246,.3))}
+.gal .noimg svg{width:70px;height:70px;color:rgba(255,255,255,.5)}
+.dpr{font-size:24px;font-weight:800;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.dgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:14px 0}
+.dgrid div{padding:10px 6px;text-align:center;border-radius:14px;background:var(--card);border:1px solid var(--line)}
+.dgrid svg{width:20px;height:20px;color:var(--c1)}
+.dgrid b{display:block;font-size:14px;margin-top:2px}
+.dgrid small{font-size:11px;color:var(--mut)}
+.ddesc{font-size:14.5px;line-height:2;color:rgba(238,252,255,.85);white-space:pre-line}
+.dacts{position:sticky;bottom:-26px;margin:16px -16px -26px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:rgba(11,18,32,.95);border-top:1px solid var(--line);display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px;backdrop-filter:blur(10px)}
+.ref{font-size:12px;color:var(--mut);margin-top:10px}
+
+.toast{position:fixed;bottom:96px;left:50%;transform:translate(-50%,30px);background:var(--grad);color:#fff;padding:10px 18px;border-radius:999px;font-weight:700;font-size:14px;opacity:0;transition:.3s;z-index:90;pointer-events:none;box-shadow:var(--glow);white-space:nowrap}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.steps{padding-right:20px;line-height:2.2;margin:6px 0 16px}
+
+/* ===== لوحة التحكم ===== */
+.adm-tabs{display:flex;gap:6px;overflow-x:auto;margin:0 -16px 12px;padding:0 16px 4px;scrollbar-width:none}
+.adm-tabs::-webkit-scrollbar{display:none}
+.adm-tabs button{flex:none;padding:9px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-weight:700;font-size:13.5px}
+.adm-tabs button.on{background:var(--grad);border-color:transparent}
+.ai{padding:12px;margin-bottom:10px;display:flex;gap:12px;align-items:center}
+.ai .th{width:64px;height:64px;border-radius:14px;flex:none;background:linear-gradient(135deg,rgba(0,229,255,.25),rgba(139,92,246,.3)) center/cover}
+.ai .in{flex:1;min-width:0}
+.ai .in b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ai .in small{font-size:12px;color:var(--mut)}
+.ai .acts{display:flex;flex-direction:column;gap:6px}
+.imgs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:8px}
+.imgs div{aspect-ratio:1;border-radius:12px;background:center/cover;position:relative;border:1px solid var(--line)}
+.imgs div:first-child::after{content:"الغلاف";position:absolute;bottom:4px;right:4px;font-size:10px;background:var(--grad);padding:1px 6px;border-radius:6px}
+.imgs button{position:absolute;top:-6px;left:-6px;width:24px;height:24px;border-radius:50%;border:0;background:#ef4444;color:#fff;font-size:14px;line-height:1}
+.sw{display:flex;align-items:center;gap:10px;margin:12px 2px;font-size:14px}
+.sw input{width:20px;height:20px;accent-color:var(--c1)}
+.lead{padding:12px;margin-bottom:10px}
+.lead .hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lead .hd b{font-size:15px}
+.lead .k{font-size:11.5px;padding:3px 9px;border-radius:999px;background:var(--grad)}
+.lead .k.own{background:linear-gradient(120deg,#f59e0b,#ef4444)}
+.lead p{font-size:13.5px;color:var(--mut);line-height:1.9;margin:6px 0;white-space:pre-line}
+.lead .acts{display:flex;gap:6px}
+.subrow{display:flex;gap:8px;margin-top:6px}
+.adm-save{position:sticky;bottom:-26px;margin:14px -16px -26px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));background:rgba(11,18,32,.96);border-top:1px solid var(--line);display:flex;gap:8px}
+.adm-save .btn{flex:1}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.stat div{padding:12px 6px;text-align:center}
+.stat b{display:block;font-size:22px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat small{font-size:12px;color:var(--mut)}
+</style>
+</head>
+<body>
+<div class="aurora"><i></i><i></i><i></i><i></i></div>
+
+<!-- شاشة الفتح: ٥ ثواني -->
+<div class="splash" id="splash"><div class="bar"><b></b></div></div>
+
+<header class="top">
+  <div class="logo" id="brand" role="button" aria-label="كيان"></div>
+  <div class="t"><b id="hName">كيان للتسويق العقاري</b><small>Kayan Real Estate Marketing</small></div>
+  <button class="icb" id="bellBtn" aria-label="الإشعارات"><svg class="ic"><use href="#i-bell"/></svg><i class="dot hidden" id="bellDot"></i></button>
+</header>
+
+<main class="wrap">
+  <!-- الرئيسية -->
+  <section class="view on" id="v-home">
+    <div class="hero glass">
+      <h1>لاقي <span>عقارك</span> مع كيان</h1>
+      <p id="heroP">شقق بيع وإيجار جديد وقديم، أراضي، فيلل، عمارات ومحلات.. كله في مكان واحد.</p>
+      <div class="search"><input class="inp" id="hq" placeholder="دوّر بالمنطقة أو نوع العقار.."><button class="btn" id="hqBtn" aria-label="بحث"><svg class="ic"><use href="#i-search"/></svg></button></div>
+      <div class="deals" id="hDeals"></div>
+    </div>
+
+    <div class="notif glass hidden" id="notifCard">
+      <span class="ni"><svg class="ic"><use href="#i-bell"/></svg></span>
+      <div><b>فعّل الإشعارات</b><small>أول ما ينزل عقار جديد يوصلك على طول</small></div>
+      <button class="btn sm" data-enable>فعّل</button>
+    </div>
+
+    <div class="notif glass hidden" id="installCard">
+      <span class="ni" style="animation:none"><svg class="ic"><use href="#i-dl"/></svg></span>
+      <div><b>ثبّت تطبيق كيان</b><small>هيبقى على شاشتك زي أي تطبيق</small></div>
+      <button class="btn sm" id="installBtn">ثبّت</button>
+    </div>
+
+    <div class="sec-t"><h2>الأقسام</h2></div>
+    <div class="cats" id="hCats"></div>
+
+    <div class="sec-t"><h2>✨ عقارات مميزة</h2><button data-go="list">الكل</button></div>
+    <div class="hscroll" id="hFeat"></div>
+
+    <div class="sec-t"><h2>أحدث العقارات</h2><button data-go="list">الكل</button></div>
+    <div class="list" id="hLatest"></div>
+
+    <div class="glass form" style="margin-top:18px;text-align:center">
+      <h3 style="font-size:17px">مش لاقي اللي بتدوّر عليه؟</h3>
+      <p class="mut" style="font-size:13.5px;margin:6px 0 12px">قولّنا عايز إيه وإحنا ندوّرلك</p>
+      <button class="btn block" data-go="req"><svg class="ic"><use href="#i-plus"/></svg>اطلب عقار</button>
+    </div>
+  </section>
+
+  <!-- العقارات -->
+  <section class="view" id="v-list">
+    <div class="glass filters">
+      <div class="chips" id="fCats"></div>
+      <div class="chips" id="fSubs" style="margin-top:6px"></div>
+      <div class="frow">
+        <select class="inp" id="fDeal"></select>
+        <select class="inp" id="fSort"><option value="new">الأحدث</option><option value="low">الأرخص</option><option value="high">الأغلى</option><option value="area">الأكبر مساحة</option></select>
+      </div>
+      <div class="frow">
+        <input class="inp" id="fQ" placeholder="المنطقة أو كلمة..">
+        <input class="inp" id="fMax" type="number" inputmode="numeric" placeholder="أقصى سعر" style="max-width:40%">
+      </div>
+    </div>
+    <div class="count" id="fCount"></div>
+    <div class="list" id="lList"></div>
+  </section>
+
+  <!-- اطلب / اعرض -->
+  <section class="view" id="v-req">
+    <div class="tabs2"><button class="on" data-rt="want">🔎 بدوّر على عقار</button><button data-rt="own">🏠 عندي عقار</button></div>
+    <div class="glass form" id="reqForm"></div>
+  </section>
+
+  <!-- المفضلة -->
+  <section class="view" id="v-favs">
+    <div class="sec-t" style="margin-top:4px"><h2>❤️ المفضلة</h2></div>
+    <div class="list" id="favList"></div>
+  </section>
+
+  <!-- تواصل -->
+  <section class="view" id="v-contact">
+    <div class="glass office">
+      <div class="lg"></div>
+      <h2 id="oName">كيان للتسويق العقاري</h2>
+      <p id="oAbout"></p>
+    </div>
+    <div class="clist" id="cList"></div>
+    <p class="foot credit">© <a href="#" target="_blank" rel="noopener">Made by Kareem Elaswany</a></p>
+  </section>
+</main>
+
+<nav class="nav">
+  <button class="on" data-go="home"><svg class="ic"><use href="#i-home"/></svg>الرئيسية</button>
+  <button data-go="list"><svg class="ic"><use href="#i-grid"/></svg>العقارات</button>
+  <button data-go="req" class="mid"><span class="b"><svg class="ic"><use href="#i-plus"/></svg></span></button>
+  <button data-go="favs"><svg class="ic"><use href="#i-heart"/></svg>المفضلة</button>
+  <button data-go="contact"><svg class="ic"><use href="#i-call"/></svg>تواصل</button>
+</nav>
+
+<div class="shbg" id="shbg"></div>
+<div class="sheet" id="sheet"><div class="grab"></div><button class="x" id="shX">✕</button><div id="shBody"></div></div>
+<div class="toast" id="toast"></div>
+
+<svg width="0" height="0" style="position:absolute">
+  <symbol id="i-home" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-grid" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M12 20s-7-4.4-9.2-8.6C1.3 8.4 3 5 6.4 5c2 0 3.3 1.1 4 2.3h3.2C14.3 6.1 15.6 5 17.6 5 21 5 22.7 8.4 21.2 11.4 19 15.6 12 20 12 20z"/></symbol>
+  <symbol id="i-call" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" d="M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14zM20 20l-4-4"/></symbol>
+  <symbol id="i-wa" viewBox="0 0 24 24"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.1l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.2-.4.2-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6a2.7 2.7 0 0 0 1.8-1.3 2.2 2.2 0 0 0 .2-1.3c-.1-.1-.2-.2-.5-.3z"/></symbol>
+  <symbol id="i-fb" viewBox="0 0 24 24"><path fill="currentColor" d="M14 8h3V4h-3a4 4 0 0 0-4 4v2H7v4h3v8h4v-8h3l1-4h-4V8z"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7M16 6l-4-4-4 4M12 2v13"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12zm0-9.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z"/></symbol>
+  <symbol id="i-area" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+  <symbol id="i-bed" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M3 18V6M3 14h18v4M21 14v-3a3 3 0 0 0-3-3h-7v6M7 11a1.5 1.5 0 1 0 0-.01"/></symbol>
+  <symbol id="i-bath" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M4 12h16v3a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM6 12V6a2 2 0 0 1 4 0M7 19l-1 2M17 19l1 2"/></symbol>
+  <symbol id="i-floor" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 20h4v-4h4v-4h4V8h4"/></symbol>
+  <symbol id="i-flat" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M5 21V4h10v17M15 9h4v12M3 21h18M8 7h2M8 11h2M8 15h2M12 7h0M12 11h0"/></symbol>
+  <symbol id="i-land" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M2 19l5-7 4 5 3-4 8 6zM15 8a2 2 0 1 0 0-.01M6 4v5M4 6h4"/></symbol>
+  <symbol id="i-villa" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M2 11l6-5 6 5M4 9.5V20h16v-7l-4-3M9 20v-4h3v4M16 13h2v2h-2z"/></symbol>
+  <symbol id="i-tower" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M6 21V3h12v18M3 21h18M9 6h2M13 6h2M9 10h2M13 10h2M9 14h2M13 14h2M10 21v-3h4v3"/></symbol>
+  <symbol id="i-shop" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3 9l2-5h14l2 5M3 9h18a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM5 12v9h14v-9M10 21v-5h4v5"/></symbol>
+  <symbol id="i-office" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3 21h18M5 21V8h14v13M9 8V4h6v4M8 12h2M14 12h2M8 16h2M14 16h2"/></symbol>
+  <symbol id="i-dl" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
+</svg>
+
+<script>
+/* =====================================================
+   كيان للتسويق العقاري — Made by Kareem Elaswany
+   ===================================================== */
+const API_URL = "";            // رابط برنامج جوجل بعد النشر (لو فاضي الصفحة بتشتغل تجريبي على الموبايل)
+const ONESIGNAL_APP_ID = "";   // رقم تطبيق الإشعارات من OneSignal
+const SPLASH_MS = 5000;
+
+const hasAPI = () => /^https:\/\/script\.google\.com\//.test(API_URL);
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nf = n => Number(n || 0).toLocaleString("ar-EG");
+const ls = { get(k,d){ try { const v = localStorage.getItem(k); return v === null ? d : v; } catch(e){ return d; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
+const toast = m => { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2300); };
+const uid = p => p + Date.now().toString(36) + Math.floor(Math.random()*999);
+const pageURL = () => location.origin + location.pathname;
+const intl = p => { p = String(p).replace(/\D/g,""); if (p.startsWith("0")) p = "2" + p; return p; };
+async function api(action, payload){ const r = await fetch(API_URL, {method:"POST", body: JSON.stringify(Object.assign({action}, payload || {}))}); return r.json(); }
+
+/* ===== البيانات الافتراضية (أمثلة لحد ما المكتب يضيف عقاراته) ===== */
+const DEFAULT = {
+  info: {
+    name: "كيان للتسويق العقاري",
+    owner: "محمد يوسف",
+    about: "مكتب تسويق عقاري.. بنساعدك تشتري أو تبيع أو تأجّر بأمان وبأحسن سعر. ابعتلنا طلبك وإحنا نلاقيلك اللي يناسبك.",
+    phones: ["01062619309", "01155600104"],
+    wa: "01062619309",
+    waLink: "https://wa.me/message/B5NA3YB4GB66C1",
+    fb: "https://www.facebook.com/share/19rdFfqo3n/",
+    address: "",
+    maps: "",
+    hours: "يوميًا من ١٠ الصبح لـ ١٠ بالليل"
+  },
+  deals: ["بيع", "إيجار جديد", "إيجار قديم"],
+  cats: [
+    {id:"flat",   ar:"شقق",            icon:"i-flat",   subs:["شقة","دوبلكس","روف","استوديو","بنتهاوس"]},
+    {id:"land",   ar:"أراضي",          icon:"i-land",   subs:["سكني","زراعي","تجاري","صناعي","مباني"]},
+    {id:"villa",  ar:"فيلل",           icon:"i-villa",  subs:["مستقلة","توين هاوس","تاون هاوس","شاليه"]},
+    {id:"bldg",   ar:"عمارات",         icon:"i-tower",  subs:["عمارة كاملة","بيت","نص عمارة"]},
+    {id:"shop",   ar:"محلات",          icon:"i-shop",   subs:["محل","مطعم / كافيه","مخزن","جراج"]},
+    {id:"office", ar:"إداري وعيادات",  icon:"i-office", subs:["مكتب","عيادة","مقر شركة"]}
+  ],
+  items: [
+    {id:"k1", t:"شقة ٣ غرف بفيو مفتوح — مثال", cat:"flat", sub:"شقة", deal:"بيع", price:2500000, area:150, rooms:3, baths:2, floor:"الخامس", region:"مثال: المعادي", desc:"دي بيانات مثال.. هتتمسح لما المكتب يضيف عقاراته.\nتشطيب سوبر لوكس، أسانسير، قريبة من المترو.", imgs:[], feat:true, status:"", ts:Date.now()-1e6},
+    {id:"k2", t:"شقة إيجار جديد مفروشة — مثال", cat:"flat", sub:"شقة", deal:"إيجار جديد", price:12000, area:110, rooms:2, baths:1, floor:"التالت", region:"مثال: مدينة نصر", desc:"بيانات مثال.", imgs:[], feat:true, status:"", ts:Date.now()-2e6},
+    {id:"k3", t:"شقة إيجار قديم — مثال", cat:"flat", sub:"شقة", deal:"إيجار قديم", price:350000, area:120, rooms:3, baths:1, floor:"الأول", region:"مثال: شبرا", desc:"بيانات مثال. السعر هنا هو المقدّم (الخلو).", imgs:[], feat:false, status:"", ts:Date.now()-3e6},
+    {id:"k4", t:"أرض سكني ناصية — مثال", cat:"land", sub:"سكني", deal:"بيع", price:4200000, area:300, rooms:"", baths:"", floor:"", region:"مثال: ٦ أكتوبر", desc:"بيانات مثال.", imgs:[], feat:true, status:"", ts:Date.now()-4e6},
+    {id:"k5", t:"فيلا مستقلة بحديقة — مثال", cat:"villa", sub:"مستقلة", deal:"بيع", price:15000000, area:450, rooms:5, baths:4, floor:"", region:"مثال: الشيخ زايد", desc:"بيانات مثال.", imgs:[], feat:false, status:"", ts:Date.now()-5e6},
+    {id:"k6", t:"عمارة ٥ أدوار — مثال", cat:"bldg", sub:"عمارة كاملة", deal:"بيع", price:22000000, area:250, rooms:"", baths:"", floor:"٥ أدوار", region:"مثال: حدائق القبة", desc:"بيانات مثال.", imgs:[], feat:false, status:"", ts:Date.now()-6e6},
+    {id:"k7", t:"محل على شارع رئيسي — مثال", cat:"shop", sub:"محل", deal:"إيجار جديد", price:20000, area:60, rooms:"", baths:1, floor:"أرضي", region:"مثال: الهرم", desc:"بيانات مثال.", imgs:[], feat:false, status:"", ts:Date.now()-7e6}
+  ],
+  leads: []
+};
+
+let D = (() => { try { const s = JSON.parse(ls.get("kayan_data","null")); return s && s.cats ? s : structuredClone(DEFAULT); } catch(e){ return structuredClone(DEFAULT); } })();
+const saveLocal = () => ls.set("kayan_data", JSON.stringify(D));
+const catOf = id => ((typeof DR !== "undefined" && DR && DR.cats) || D.cats).find(c => c.id === id) || D.cats.find(c => c.id === id) || {ar:"", icon:"i-home", subs:[]};
+const isRent = d => /إيجار/.test(d || "");
+const priceTxt = it => it.price ? `${nf(it.price)} <small>ج.م${it.deal === "إيجار جديد" ? " / شهريًا" : it.deal === "إيجار قديم" ? " مقدّم" : ""}</small>` : `<small>السعر عند التواصل</small>`;
+const favs = () => { try { return JSON.parse(ls.get("kayan_favs","[]")); } catch(e){ return []; } };
+
+/* ===== شاشة الفتح ===== */
+setTimeout(() => $("#splash").classList.add("out"), SPLASH_MS);
+
+/* ===== التنقل ===== */
+let VIEW = "home";
+function go(v){
+  VIEW = v;
+  $$(".view").forEach(x => x.classList.toggle("on", x.id === "v-" + v));
+  $$(".nav button").forEach(b => b.classList.toggle("on", b.dataset.go === v));
+  if (v === "list") renderList();
+  if (v === "favs") renderFavs();
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+document.addEventListener("click", e => {
+  const g = e.target.closest("[data-go]"); if (g){ go(g.dataset.go); return; }
+});
+
+/* ===== النافذة السفلية ===== */
+function openSheet(html, full){ $("#shBody").innerHTML = html; $("#sheet").classList.toggle("full", !!full); $("#sheet").classList.add("show"); $("#shbg").classList.add("show"); $("#sheet").scrollTop = 0; }
+function closeSheet(){ $("#sheet").classList.remove("show"); $("#shbg").classList.remove("show"); }
+window.closeSheet = closeSheet;
+$("#shbg").onclick = closeSheet; $("#shX").onclick = closeSheet;
+
+/* ===== كارت العقار ===== */
+function card(it){
+  const c = catOf(it.cat), f = favs().includes(it.id), img = it.imgs && it.imgs[0];
+  return `<article class="item" data-open="${it.id}">
+    <div class="ph ${img ? "has" : ""}" style="${img ? `background-image:url('${esc(img)}')` : ""}"><svg><use href="#${c.icon}"/></svg>
+      <div class="badges"><span class="bdg ${it.deal === "إيجار قديم" ? "old" : "deal"}">${esc(it.deal)}</span>${it.sub ? `<span class="bdg">${esc(it.sub)}</span>` : ""}${it.status ? `<span class="bdg st">${esc(it.status)}</span>` : ""}</div>
+      <button class="fav ${f ? "on" : ""}" data-fav="${it.id}" aria-label="مفضلة"><svg class="ic"><use href="#i-heart"/></svg></button>
+    </div>
+    <div class="bd">
+      <div class="pr">${priceTxt(it)}</div>
+      <h3>${esc(it.t)}</h3>
+      ${it.region ? `<div class="loc"><svg><use href="#i-pin"/></svg>${esc(it.region)}</div>` : ""}
+      <div class="specs">${it.area ? `<span><svg><use href="#i-area"/></svg>${nf(it.area)} م²</span>` : ""}${it.rooms ? `<span><svg><use href="#i-bed"/></svg>${nf(it.rooms)} غرف</span>` : ""}${it.baths ? `<span><svg><use href="#i-bath"/></svg>${nf(it.baths)} حمام</span>` : ""}${it.floor ? `<span><svg><use href="#i-floor"/></svg>${esc(it.floor)}</span>` : ""}</div>
+    </div></article>`;
+}
+const emptyBox = (msg) => `<div class="empty"><svg><use href="#i-search"/></svg><p>${msg}</p></div>`;
+const visible = () => D.items.slice().sort((a,b) => b.ts - a.ts);
+
+/* ===== الرئيسية ===== */
+function renderHome(){
+  $("#hName").textContent = D.info.name;
+  $("#hDeals").innerHTML = D.deals.map(d => `<button data-deal="${esc(d)}">${esc(d)}</button>`).join("");
+  $("#hCats").innerHTML = D.cats.map(c => `<button class="cat" data-cat="${c.id}"><svg><use href="#${c.icon}"/></svg><b>${esc(c.ar)}</b><small>${nf(D.items.filter(i => i.cat === c.id).length)} عقار</small></button>`).join("");
+  const all = visible(), feat = all.filter(i => i.feat);
+  $("#hFeat").innerHTML = feat.length ? feat.slice(0,10).map(card).join("") : `<div class="glass empty" style="flex:1">لسه مفيش عقارات مميزة</div>`;
+  $("#hLatest").innerHTML = all.length ? all.slice(0,6).map(card).join("") : emptyBox("لسه مفيش عقارات.. قريب جدًا");
+}
+$("#hDeals").onclick = e => { const b = e.target.closest("[data-deal]"); if (!b) return; F = {...F0, deal: b.dataset.deal}; go("list"); };
+$("#hCats").onclick = e => { const b = e.target.closest("[data-cat]"); if (!b) return; F = {...F0, cat: b.dataset.cat}; go("list"); };
+const doHeroSearch = () => { F = {...F0, q: $("#hq").value.trim()}; go("list"); };
+$("#hqBtn").onclick = doHeroSearch; $("#hq").onkeydown = e => { if (e.key === "Enter") doHeroSearch(); };
+
+/* ===== قائمة العقارات + الفلاتر ===== */
+const F0 = {cat:"", sub:"", deal:"", q:"", max:"", sort:"new"};
+let F = {...F0};
+function renderList(){
+  $("#fCats").innerHTML = `<button class="chip ${!F.cat ? "on" : ""}" data-fc="">الكل</button>` + D.cats.map(c => `<button class="chip ${F.cat === c.id ? "on" : ""}" data-fc="${c.id}">${esc(c.ar)}</button>`).join("");
+  const subs = F.cat ? catOf(F.cat).subs : [];
+  $("#fSubs").innerHTML = subs.length ? `<button class="chip ${!F.sub ? "on" : ""}" data-fs="">كل ${esc(catOf(F.cat).ar)}</button>` + subs.map(s => `<button class="chip ${F.sub === s ? "on" : ""}" data-fs="${esc(s)}">${esc(s)}</button>`).join("") : "";
+  $("#fSubs").classList.toggle("hidden", !subs.length);
+  $("#fDeal").innerHTML = `<option value="">بيع وإيجار</option>` + D.deals.map(d => `<option ${F.deal === d ? "selected" : ""}>${esc(d)}</option>`).join("");
+  $("#fSort").value = F.sort; $("#fQ").value = F.q; $("#fMax").value = F.max;
+  const q = F.q.toLowerCase();
+  let r = D.items.filter(i => (!F.cat || i.cat === F.cat) && (!F.sub || i.sub === F.sub) && (!F.deal || i.deal === F.deal) && (!F.max || !i.price || i.price <= +F.max)
+    && (!q || [i.t, i.region, i.sub, i.desc, catOf(i.cat).ar, i.deal].join(" ").toLowerCase().includes(q)));
+  r.sort({new:(a,b)=>b.ts-a.ts, low:(a,b)=>(a.price||9e15)-(b.price||9e15), high:(a,b)=>(b.price||0)-(a.price||0), area:(a,b)=>(b.area||0)-(a.area||0)}[F.sort]);
+  $("#fCount").textContent = `${nf(r.length)} عقار`;
+  $("#lList").innerHTML = r.length ? r.map(card).join("") : emptyBox("مفيش عقارات بالمواصفات دي دلوقتي.. ابعتلنا طلبك وإحنا ندوّرلك<br><br><button class='btn sm' data-go='req'>اطلب عقار</button>");
+}
+$("#fCats").onclick = e => { const b = e.target.closest("[data-fc]"); if (!b) return; F.cat = b.dataset.fc; F.sub = ""; renderList(); };
+$("#fSubs").onclick = e => { const b = e.target.closest("[data-fs]"); if (!b) return; F.sub = b.dataset.fs; renderList(); };
+$("#fDeal").onchange = e => { F.deal = e.target.value; renderList(); };
+$("#fSort").onchange = e => { F.sort = e.target.value; renderList(); };
+let fT; $("#fQ").oninput = e => { clearTimeout(fT); fT = setTimeout(() => { F.q = e.target.value.trim(); renderList(); $("#fQ").focus(); }, 350); };
+$("#fMax").oninput = e => { clearTimeout(fT); fT = setTimeout(() => { F.max = e.target.value; renderList(); $("#fMax").focus(); }, 450); };
+
+/* ===== المفضلة ===== */
+function renderFavs(){
+  const ids = favs(), r = D.items.filter(i => ids.includes(i.id));
+  $("#favList").innerHTML = r.length ? r.map(card).join("") : emptyBox("لسه مفيش حاجة في المفضلة.. دوس ❤️ على أي عقار يعجبك");
+}
+document.addEventListener("click", e => {
+  const f = e.target.closest("[data-fav]");
+  if (f){ e.stopPropagation(); const id = f.dataset.fav; let a = favs(); a = a.includes(id) ? a.filter(x => x !== id) : [...a, id]; ls.set("kayan_favs", JSON.stringify(a)); $$(`[data-fav="${id}"]`).forEach(x => x.classList.toggle("on", a.includes(id))); toast(a.includes(id) ? "اتضاف للمفضلة ❤️" : "اتشال من المفضلة"); if (VIEW === "favs") renderFavs(); return; }
+  const o = e.target.closest("[data-open]"); if (o) openItem(o.dataset.open);
+});
+
+/* ===== تفاصيل العقار ===== */
+const refOf = it => "K-" + String(it.id).slice(-5).toUpperCase();
+function openItem(id){
+  const it = D.items.find(i => i.id === id); if (!it) return;
+  const c = catOf(it.cat), imgs = (it.imgs || []);
+  const sp = [[it.area,"i-area","المساحة", it.area ? nf(it.area)+" م²" : ""],[it.rooms,"i-bed","الغرف",nf(it.rooms)],[it.baths,"i-bath","الحمامات",nf(it.baths)],[it.floor,"i-floor","الدور",esc(it.floor)]].filter(x => x[0]);
+  openSheet(`
+    <div class="gal">${imgs.length ? imgs.map(u => `<div style="background-image:url('${esc(u)}')"></div>`).join("") : `<div class="noimg"><svg><use href="#${c.icon}"/></svg></div>`}</div>
+    <div class="badges" style="position:static;margin-bottom:8px"><span class="bdg ${it.deal === "إيجار قديم" ? "old" : "deal"}">${esc(it.deal)}</span><span class="bdg">${esc(c.ar)}${it.sub ? " · " + esc(it.sub) : ""}</span>${it.status ? `<span class="bdg st">${esc(it.status)}</span>` : ""}</div>
+    <div class="dpr">${priceTxt(it)}</div>
+    <h2 style="margin:4px 0 6px">${esc(it.t)}</h2>
+    ${it.region ? `<div class="loc mut" style="display:flex;gap:4px;align-items:center;font-size:14px"><svg class="ic" style="width:16px;height:16px"><use href="#i-pin"/></svg>${esc(it.region)}</div>` : ""}
+    ${sp.length ? `<div class="dgrid">${sp.map(s => `<div><svg><use href="#${s[1]}"/></svg><b>${s[3]}</b><small>${s[2]}</small></div>`).join("")}</div>` : ""}
+    ${it.desc ? `<p class="ddesc">${esc(it.desc)}</p>` : ""}
+    <p class="ref">كود العقار: ${refOf(it)}</p>
+    <div class="dacts">
+      <a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${intl(D.info.wa)}?text=${encodeURIComponent(`السلام عليكم 👋\nأنا مهتم بالعقار ده:\n${it.t}\n${it.deal} — ${it.price ? nf(it.price) + " ج.م" : ""}\nكود: ${refOf(it)}\n${pageURL()}#${it.id}`)}"><svg class="ic"><use href="#i-wa"/></svg>استفسر</a>
+      <a class="btn ghost" href="tel:${esc(D.info.phones[0] || "")}"><svg class="ic"><use href="#i-call"/></svg></a>
+      <button class="btn ghost" data-share="${it.id}"><svg class="ic"><use href="#i-share"/></svg></button>
+    </div>`, true);
+  history.replaceState(null, "", "#" + it.id);
+}
+document.addEventListener("click", async e => {
+  const s = e.target.closest("[data-share]"); if (!s) return;
+  const it = D.items.find(i => i.id === s.dataset.share);
+  const url = pageURL() + "#" + it.id, data = {title: it.t, text: `${it.t} — ${D.info.name}`, url};
+  if (navigator.share){ try { await navigator.share(data); } catch(e){} } else { try { await navigator.clipboard.writeText(url); toast("اتنسخ الرابط ✔"); } catch(e){} }
+});
+
+/* ===== اطلب عقار / اعرض عقارك ===== */
+let RT = "want";
+function renderReq(){
+  $$(".tabs2 button").forEach(b => b.classList.toggle("on", b.dataset.rt === RT));
+  const catOpts = D.cats.map(c => `<option value="${c.id}">${esc(c.ar)}</option>`).join("");
+  const dealOpts = D.deals.map(d => `<option>${esc(d)}</option>`).join("");
+  $("#reqForm").innerHTML = (RT === "want"
+    ? `<h3 style="font-size:17px">قولّنا بتدوّر على إيه 🔎</h3><p class="mut" style="font-size:13px;margin-top:4px">وإحنا نكلّمك أول ما نلاقي اللي يناسبك</p>`
+    : `<h3 style="font-size:17px">عايز تبيع أو تأجّر؟ 🏠</h3><p class="mut" style="font-size:13px;margin-top:4px">ابعت بيانات عقارك وإحنا نسوّقهولك</p>`) + `
+    <label class="l">الاسم</label><input class="inp" id="rName" autocomplete="name">
+    <label class="l">رقم الموبايل</label><input class="inp" id="rPhone" type="tel" inputmode="tel" dir="ltr" autocomplete="tel">
+    <div class="two"><div><label class="l">النوع</label><select class="inp" id="rCat">${catOpts}</select></div><div><label class="l">${RT === "want" ? "عايز" : "للـ"}</label><select class="inp" id="rDeal">${dealOpts}</select></div></div>
+    <label class="l">المنطقة</label><input class="inp" id="rRegion">
+    <div class="two"><div><label class="l">${RT === "want" ? "الميزانية" : "السعر المطلوب"}</label><input class="inp" id="rPrice" inputmode="numeric" placeholder="بالجنيه"></div><div><label class="l">المساحة (م²)</label><input class="inp" id="rArea" inputmode="numeric"></div></div>
+    <label class="l">تفاصيل تانية</label><textarea class="inp" id="rNote" placeholder="${RT === "want" ? "عدد الغرف، الدور، التشطيب.." : "التشطيب، الدور، العداد، المرافق.."}"></textarea>
+    <button class="btn wa block" id="rSend" style="margin-top:14px"><svg class="ic"><use href="#i-wa"/></svg>ابعت الطلب</button>`;
+  $("#rName").value = ls.get("kayan_name",""); $("#rPhone").value = ls.get("kayan_phone","");
+  $("#rSend").onclick = sendReq;
+}
+$(".tabs2").onclick = e => { const b = e.target.closest("[data-rt]"); if (b){ RT = b.dataset.rt; renderReq(); } };
+async function sendReq(){
+  const v = id => $("#" + id).value.trim();
+  if (!v("rName")) return toast("اكتب اسمك"), $("#rName").focus();
+  if (v("rPhone").replace(/\D/g,"").length < 10) return toast("اكتب رقم موبايل صح"), $("#rPhone").focus();
+  ls.set("kayan_name", v("rName")); ls.set("kayan_phone", v("rPhone"));
+  const L = {id: uid("L"), kind: RT, name: v("rName"), phone: v("rPhone"), cat: catOf(v("rCat")).ar, deal: v("rDeal"), region: v("rRegion"), price: v("rPrice"), area: v("rArea"), note: v("rNote"), ts: Date.now()};
+  const msg = (RT === "want" ? "السلام عليكم 👋\nبدوّر على عقار:\n" : "السلام عليكم 👋\nعندي عقار عايز أعرضه:\n")
+    + `الاسم: ${L.name}\nالموبايل: ${L.phone}\nالنوع: ${L.cat} — ${L.deal}\n` + (L.region ? `المنطقة: ${L.region}\n` : "")
+    + (L.price ? `${RT === "want" ? "الميزانية" : "السعر"}: ${L.price}\n` : "") + (L.area ? `المساحة: ${L.area} م²\n` : "") + (L.note ? `تفاصيل: ${L.note}` : "");
+  const w = window.open(`https://wa.me/${intl(D.info.wa)}?text=${encodeURIComponent(msg)}`, "_blank");
+  if (hasAPI()){ try { api("lead", {lead: L}); } catch(e){} } else { D.leads = [L, ...(D.leads || [])]; saveLocal(); }
+  toast("اتبعت ✔ هنكلّمك قريب");
+  if (!w) location.href = `https://wa.me/${intl(D.info.wa)}?text=${encodeURIComponent(msg)}`;
+}
+
+/* ===== تواصل ===== */
+function renderContact(){
+  const i = D.info;
+  $("#oName").textContent = i.name; $("#oAbout").textContent = i.about;
+  $("#cList").innerHTML =
+    `<a class="crow glass" target="_blank" rel="noopener" href="${esc(i.waLink || "https://wa.me/" + intl(i.wa))}"><span class="ci g"><svg class="ic"><use href="#i-wa"/></svg></span><div><b>واتساب</b><small>رد سريع على طول</small></div></a>`
+    + (i.phones || []).filter(Boolean).map(p => `<a class="crow glass" href="tel:${esc(p)}"><span class="ci"><svg class="ic"><use href="#i-call"/></svg></span><div><b dir="ltr" style="text-align:right">${esc(p)}</b><small>${esc(i.owner || "اتصال")}</small></div></a>`).join("")
+    + (i.fb ? `<a class="crow glass" target="_blank" rel="noopener" href="${esc(i.fb)}"><span class="ci f"><svg class="ic"><use href="#i-fb"/></svg></span><div><b>فيسبوك</b><small>تابع صفحتنا</small></div></a>` : "")
+    + (i.address || i.maps ? `<a class="crow glass" target="_blank" rel="noopener" href="${esc(i.maps || "https://maps.google.com/?q=" + encodeURIComponent(i.address))}"><span class="ci"><svg class="ic"><use href="#i-pin"/></svg></span><div><b>العنوان</b><small>${esc(i.address || "افتح الخريطة")}</small></div></a>` : "")
+    + (i.hours ? `<div class="crow glass"><span class="ci"><svg class="ic"><use href="#i-floor"/></svg></span><div><b>المواعيد</b><small>${esc(i.hours)}</small></div></div>` : "")
+    + `<button class="crow glass" id="shareApp" style="border:1px solid var(--line);color:var(--tx);text-align:right;width:100%"><span class="ci"><svg class="ic"><use href="#i-share"/></svg></span><div><b>ابعت التطبيق لحد</b><small>شارك كيان مع صاحبك</small></div></button>`;
+  $("#shareApp").onclick = async () => { const d = {title: i.name, url: pageURL()}; if (navigator.share){ try { await navigator.share(d); } catch(e){} } else { try { await navigator.clipboard.writeText(d.url); toast("اتنسخ الرابط ✔"); } catch(e){} } };
+}
+
+function renderAll(){ renderHome(); renderReq(); renderContact(); if (VIEW === "list") renderList(); if (VIEW === "favs") renderFavs(); }
+
+/* ===== تحميل البيانات من برنامج جوجل ===== */
+async function loadRemote(){
+  if (!hasAPI()) return;
+  try {
+    const r = await (await fetch(API_URL)).json();
+    if (r.ok && r.data && r.data.cats){ r.data.leads = []; D = r.data; saveLocal(); renderAll(); openHash(); }
+  } catch(e){}
+}
+function openHash(){ const h = location.hash.slice(1); if (h && D.items.some(i => i.id === h)) setTimeout(() => openItem(h), 300); }
+
+/* ===== الإشعارات (OneSignal) ===== */
+const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
+const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
+const notifOK = () => ("Notification" in window) && Notification.permission === "granted";
+let OS = null;
+if (ONESIGNAL_APP_ID){
+  window.OneSignalDeferred = window.OneSignalDeferred || [];
+  OneSignalDeferred.push(async function(OneSignal){
+    try {
+      await OneSignal.init({ appId: ONESIGNAL_APP_ID, serviceWorkerPath: "kayan/OneSignalSDKWorker.js", serviceWorkerUpdaterPath: "kayan/OneSignalSDKUpdaterWorker.js", serviceWorkerParam: { scope: "/kayan/" }, promptOptions: { autoPrompt: false }, welcomeNotification: { disable: false } });
+      OS = OneSignal;
+      OneSignal.Notifications.addEventListener("permissionChange", syncNotif);
+      if (notifOK() && !OneSignal.User.PushSubscription.optedIn){ try { await OneSignal.User.PushSubscription.optIn(); } catch(e){} }
+    } catch(e){ console.warn("OneSignal", e); }
+  });
+}
+function syncNotif(){ const on = notifOK(); $("#notifCard").classList.toggle("hidden", on); $("#bellDot").classList.toggle("hidden", on); }
+async function enableNotifs(){
+  if (isIOS && !standalone) return openSheet(`<h2>🔔 الإشعارات على الآيفون</h2><p class="mut" style="line-height:1.9">الآيفون محتاج تثبّت التطبيق الأول:</p><ol class="steps"><li>دوس زرار المشاركة تحت في سفاري</li><li>اختار «إضافة إلى الشاشة الرئيسية»</li><li>افتح كيان من الأيقونة ودوس «فعّل» تاني</li></ol><button class="btn block" onclick="closeSheet()">تمام</button>`);
+  if (!("Notification" in window)) return openSheet(`<h2>افتح في المتصفح</h2><p class="mut" style="line-height:1.9">المتصفح ده مش بيدعم الإشعارات. افتح الرابط في كروم أو سفاري.</p><button class="btn block" onclick="closeSheet()">تمام</button>`);
+  if (Notification.permission === "denied") return openSheet(`<h2>الإشعارات مقفولة</h2><p class="mut" style="line-height:1.9">إنت قفلتها قبل كده. افتحها من إعدادات الموقع في المتصفح (القفل اللي جنب الرابط ← الإشعارات ← سماح).</p><button class="btn block" onclick="closeSheet()">تمام</button>`);
+  try {
+    if (OS) await OS.Notifications.requestPermission(); else await Notification.requestPermission();
+    if (OS && notifOK()) { try { await OS.User.PushSubscription.optIn(); } catch(e){} }
+  } catch(e){}
+  syncNotif(); if (notifOK()) toast("الإشعارات اتفعّلت 🔔");
+}
+document.addEventListener("click", e => { if (e.target.closest("[data-enable]")) enableNotifs(); });
+$("#bellBtn").onclick = () => notifOK() ? toast("الإشعارات شغالة ✔") : enableNotifs();
+
+/* ===== تثبيت التطبيق ===== */
+let installEvt = null;
+window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvt = e; if (!standalone) $("#installCard").classList.remove("hidden"); });
+window.addEventListener("appinstalled", () => { $("#installCard").classList.add("hidden"); toast("التطبيق اتثبت ✔"); });
+if (!standalone) $("#installCard").classList.remove("hidden");
+$("#installBtn").onclick = async () => {
+  if (installEvt){ installEvt.prompt(); try { await installEvt.userChoice; } catch(e){} installEvt = null; return; }
+  openSheet(isIOS
+    ? `<h2>تثبيت كيان على الآيفون</h2><ol class="steps"><li>دوس زرار المشاركة تحت في سفاري</li><li>اختار «إضافة إلى الشاشة الرئيسية»</li><li>دوس «إضافة»</li></ol><button class="btn block" onclick="closeSheet()">تمام</button>`
+    : `<h2>تثبيت تطبيق كيان</h2><ol class="steps"><li>دوس على النقط التلاتة ⋮ فوق في كروم</li><li>اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية»</li><li>دوس «تثبيت»</li></ol><button class="btn block" onclick="closeSheet()">تمام</button>`);
+};
+
+/* =====================================================
+   لوحة التحكم — اضغط على اللوجو ٥ مرات ورا بعض
+   ===================================================== */
+let taps = 0, tapT, PASS = "", DR = null, LEADS = null, EDIT = null;
+$("#brand").onclick = () => { taps++; clearTimeout(tapT); tapT = setTimeout(() => taps = 0, 1500); if (taps >= 5){ taps = 0; askPass(); } };
+function askPass(){
+  openSheet(`<h2><svg class="ic" style="color:var(--c1)"><use href="#i-gear"/></svg>لوحة التحكم</h2>
+    <input class="inp" id="admPass" type="password" placeholder="كلمة السر" style="margin-bottom:12px"><button class="btn block" id="admGo">دخول</button>
+    ${hasAPI() ? "" : `<p class="mut" style="font-size:12px;margin-top:10px;line-height:1.8">وضع تجريبي: كلمة السر 1234، والتعديلات بتتحفظ على الموبايل ده بس لحد ما يتربط برنامج جوجل.</p>`}`);
+  const go2 = async () => {
+    const p = $("#admPass").value;
+    if (!hasAPI()){ if (p === "1234"){ PASS = p; DR = structuredClone(D); admin("items"); } else toast("كلمة السر غلط"); return; }
+    const b = $("#admGo"); b.disabled = true; b.textContent = "لحظة...";
+    try { const r = await api("login", {pass: p}); if (r.ok){ PASS = p; DR = structuredClone(D); admin("items"); } else toast(r.error === "locked" ? "محاولات كتير.. استنى ١٠ دقايق" : "كلمة السر غلط"); }
+    catch(e){ toast("مفيش اتصال بالإنترنت"); }
+    b.disabled = false; b.textContent = "دخول";
+  };
+  $("#admGo").onclick = go2; $("#admPass").onkeydown = e => { if (e.key === "Enter") go2(); };
+  setTimeout(() => $("#admPass").focus(), 350);
+}
+const fld = (label, id, val, type = "text", extra = "") => `<div><label class="l">${label}</label><input class="inp" id="${id}" type="${type}" value="${esc(val ?? "")}" ${extra}></div>`;
+
+async function compress(file, max){
+  const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
+  const s = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement("canvas");
+  c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+  c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", .78);
+}
+async function uploadImg(file){
+  const d = await compress(file, hasAPI() ? 1400 : 800);
+  if (!hasAPI()) return d;
+  const r = await api("upload", {pass: PASS, dataUrl: d, name: "kayan"});
+  if (!r.ok) throw new Error(r.error || "upload");
+  return r.url;
+}
+
+function admin(tab){
+  const tabs = [["items","العقارات"],["leads","الطلبات"],["cats","الأقسام"],["info","البيانات"],["push","إشعار"],["sec","الأمان"]];
+  let body = "";
+  if (tab === "items"){
+    const it = DR.items.slice().sort((a,b) => b.ts - a.ts);
+    body = `<div class="stat"><div class="glass"><b>${nf(DR.items.length)}</b><small>عقار</small></div><div class="glass"><b>${nf(DR.items.filter(i=>i.feat).length)}</b><small>مميز</small></div><div class="glass"><b>${nf(DR.items.filter(i=>!i.status).length)}</b><small>متاح</small></div></div>
+      <button class="btn block" id="addItem" style="margin-bottom:12px"><svg class="ic"><use href="#i-plus"/></svg>ضيف عقار جديد</button>
+      ${DR.items.some(i => /مثال/.test(i.t)) ? `<button class="btn del block" id="delSamples" style="margin-bottom:12px">امسح كل عقارات المثال</button>` : ""}
+      ${it.map(i => `<div class="ai glass"><div class="th" style="${i.imgs && i.imgs[0] ? `background-image:url('${esc(i.imgs[0])}')` : ""}"></div>
+        <div class="in"><b>${i.feat ? "⭐ " : ""}${esc(i.t)}</b><small>${esc(catOf(i.cat).ar)} · ${esc(i.deal)} · ${i.price ? nf(i.price) + " ج" : "—"}${i.status ? " · " + esc(i.status) : ""}</small></div>
+        <div class="acts"><button class="btn sm ghost" data-edit="${i.id}">تعديل</button><button class="btn sm del" data-rm="${i.id}">حذف</button></div></div>`).join("") || emptyBox("مفيش عقارات")}`;
+  }
+  if (tab === "cats"){
+    body = `<p class="mut" style="font-size:13px;line-height:1.8;margin-bottom:10px">الأقسام والأنواع اللي جواها. اكتب الأنواع مفصولة بفاصلة (،).</p>`
+      + DR.cats.map((c,k) => `<div class="glass form" style="margin-bottom:10px;padding:12px">
+        <div class="two">${fld("اسم القسم","cA"+k,c.ar)}<div><label class="l">الأيقونة</label><select class="inp" id="cI${k}">${[["i-flat","شقة"],["i-land","أرض"],["i-villa","فيلا"],["i-tower","عمارة"],["i-shop","محل"],["i-office","مكتب"],["i-home","بيت"]].map(([v,n]) => `<option value="${v}" ${c.icon===v?"selected":""}>${n}</option>`).join("")}</select></div></div>
+        <label class="l">الأنواع</label><input class="inp" id="cS${k}" value="${esc(c.subs.join("، "))}">
+        <button class="btn sm del" data-rmcat="${k}" style="margin-top:8px">حذف القسم</button></div>`).join("")
+      + `<button class="btn ghost block" id="addCat">+ قسم جديد</button>
+      <div class="glass form" style="margin-top:12px;padding:12px"><label class="l">أنواع التعامل (مفصولة بفاصلة)</label><input class="inp" id="dealsIn" value="${esc(DR.deals.join("، "))}"></div>`;
+  }
+  if (tab === "info"){
+    const i = DR.info;
+    body = `<div class="glass form">${fld("اسم المكتب","iName",i.name)}${fld("اسم صاحب المكتب","iOwner",i.owner)}
+      <label class="l">نبذة</label><textarea class="inp" id="iAbout">${esc(i.about)}</textarea>
+      <div class="two">${fld("رقم ١","iP1",i.phones[0],"tel")}${fld("رقم ٢","iP2",i.phones[1],"tel")}</div>
+      ${fld("رقم الواتساب (للطلبات والاستفسار)","iWa",i.wa,"tel")}${fld("رابط واتساب (اختياري)","iWaL",i.waLink,"url")}
+      ${fld("فيسبوك","iFb",i.fb,"url")}${fld("العنوان","iAddr",i.address)}${fld("رابط الخريطة","iMaps",i.maps,"url")}${fld("المواعيد","iHours",i.hours)}</div>`;
+  }
+  if (tab === "leads") body = `<div id="leadBox" class="mut" style="text-align:center;padding:24px">لحظة..</div>`;
+  if (tab === "push"){
+    body = `<div class="glass form"><label class="l">العنوان</label><input class="inp" id="pT" value="عقار جديد في كيان 🏠">
+      <label class="l">النص</label><textarea class="inp" id="pB">نزلنا عقارات جديدة.. افتح التطبيق وشوفها</textarea>
+      <label class="l">يفتح على عقار (اختياري)</label><select class="inp" id="pI"><option value="">الصفحة الرئيسية</option>${DR.items.slice().sort((a,b)=>b.ts-a.ts).map(i => `<option value="${i.id}">${esc(i.t)}</option>`).join("")}</select>
+      <button class="btn block" id="pSend" style="margin-top:14px"><svg class="ic"><use href="#i-bell"/></svg>ابعت لكل المشتركين</button>
+      <p class="mut" style="font-size:12px;line-height:1.8;margin-top:10px">${ONESIGNAL_APP_ID && hasAPI() ? "الإشعار هيوصل لكل اللي فعّلوا الإشعارات." : "الإشعارات هتشتغل بعد ربط برنامج جوجل وحساب الإشعارات."}</p></div>`;
+  }
+  if (tab === "sec"){
+    body = hasAPI()
+      ? `<div class="glass form"><label class="l">كلمة السر الجديدة (٤ حروف على الأقل)</label><input class="inp" id="np"><button class="btn block" id="setP" style="margin-top:10px">غيّر كلمة السر</button></div>`
+      : `<div class="glass form mut" style="line-height:1.9">تغيير كلمة السر بيشتغل بعد ربط برنامج جوجل.</div>`;
+    body += `<button class="btn ghost block" id="admOut" style="margin-top:10px">خروج من لوحة التحكم</button>`;
+  }
+  const saveBar = ["items","cats","info"].includes(tab) ? `<div class="adm-save"><button class="btn" id="admSave">حفظ ونشر</button></div>` : "";
+  openSheet(`<h2><svg class="ic" style="color:var(--c1)"><use href="#i-gear"/></svg>لوحة تحكم كيان</h2>
+    <div class="adm-tabs">${tabs.map(([k,v]) => `<button data-at="${k}" class="${k===tab?"on":""}">${v}</button>`).join("")}</div>${body}${saveBar}`, true);
+  $$("[data-at]").forEach(b => b.onclick = () => { collect(tab); admin(b.dataset.at); });
+  const sv = $("#admSave"); if (sv) sv.onclick = () => { collect(tab); publish(); };
+
+  if (tab === "items"){
+    $("#addItem").onclick = () => editItem(null);
+    const ds = $("#delSamples"); if (ds) ds.onclick = () => { if (!confirm("هتمسح كل عقارات المثال. متأكد؟")) return; DR.items = DR.items.filter(i => !/مثال/.test(i.t)); admin("items"); toast("اتمسحت.. دوس حفظ ونشر"); };
+    $$("[data-edit]").forEach(b => b.onclick = () => editItem(b.dataset.edit));
+    $$("[data-rm]").forEach(b => b.onclick = () => { if (!confirm("حذف العقار ده؟")) return; DR.items = DR.items.filter(i => i.id !== b.dataset.rm); admin("items"); toast("اتحذف.. دوس حفظ ونشر"); });
+  }
+  if (tab === "cats"){
+    $("#addCat").onclick = () => { collect("cats"); DR.cats.push({id: uid("c"), ar:"قسم جديد", icon:"i-home", subs:[]}); admin("cats"); };
+    $$("[data-rmcat]").forEach(b => b.onclick = () => { collect("cats"); const c = DR.cats[+b.dataset.rmcat]; if (DR.items.some(i => i.cat === c.id)) return toast("فيه عقارات في القسم ده.. انقلها الأول"); DR.cats.splice(+b.dataset.rmcat, 1); admin("cats"); });
+  }
+  if (tab === "leads") loadLeads();
+  if (tab === "push") $("#pSend").onclick = sendPush;
+  if (tab === "sec"){
+    const sp = $("#setP"); if (sp) sp.onclick = async () => { const n = $("#np").value.trim(); if (n.length < 4) return toast("٤ حروف على الأقل"); try { const r = await api("setpass", {pass: PASS, newpass: n}); if (r.ok){ PASS = n; toast("اتغيرت ✔"); } else toast("حصلت مشكلة"); } catch(e){ toast("مفيش اتصال"); } };
+    $("#admOut").onclick = () => { PASS = ""; DR = null; closeSheet(); };
+  }
+}
+const splitList = s => String(s || "").split(/[،,]/).map(x => x.trim()).filter(Boolean);
+function collect(tab){
+  if (tab === "cats" && $("#dealsIn")){
+    DR.cats.forEach((c,k) => { c.ar = $("#cA"+k).value.trim() || c.ar; c.icon = $("#cI"+k).value; c.subs = splitList($("#cS"+k).value); });
+    const d = splitList($("#dealsIn").value); if (d.length) DR.deals = d;
+  }
+  if (tab === "info" && $("#iName")){
+    const g = id => $("#" + id).value.trim();
+    Object.assign(DR.info, {name: g("iName"), owner: g("iOwner"), about: g("iAbout"), phones: [g("iP1"), g("iP2")].filter(Boolean), wa: g("iWa"), waLink: g("iWaL"), fb: g("iFb"), address: g("iAddr"), maps: g("iMaps"), hours: g("iHours")});
+  }
+}
+
+function editItem(id){
+  const it = id ? structuredClone(DR.items.find(i => i.id === id)) : {id: uid("p"), t:"", cat: DR.cats[0].id, sub:"", deal: DR.deals[0], price:"", area:"", rooms:"", baths:"", floor:"", region:"", desc:"", imgs:[], feat:false, status:"", ts: Date.now()};
+  EDIT = it;
+  const subsOf = c => catOf(c).subs.map(s => `<option ${it.sub === s ? "selected" : ""}>${esc(s)}</option>`).join("");
+  openSheet(`<h2>${id ? "تعديل عقار" : "عقار جديد"}</h2>
+    <label class="l">الصور (أول صورة هي الغلاف)</label>
+    <input type="file" accept="image/*" multiple class="inp" id="eImg">
+    <div class="imgs" id="eImgs"></div>
+    ${fld("العنوان","eT",it.t,"text",'placeholder="مثلًا: شقة ٣ غرف بفيو مفتوح"')}
+    <div class="two"><div><label class="l">القسم</label><select class="inp" id="eCat">${DR.cats.map(c => `<option value="${c.id}" ${it.cat===c.id?"selected":""}>${esc(c.ar)}</option>`).join("")}</select></div>
+      <div><label class="l">النوع</label><select class="inp" id="eSub"><option value="">—</option>${subsOf(it.cat)}</select></div></div>
+    <div class="two"><div><label class="l">التعامل</label><select class="inp" id="eDeal">${DR.deals.map(d => `<option ${it.deal===d?"selected":""}>${esc(d)}</option>`).join("")}</select></div>
+      ${fld("السعر بالجنيه","ePrice",it.price,"number",'inputmode="numeric"')}</div>
+    <p class="mut" style="font-size:11.5px;margin-top:4px">الإيجار الجديد: السعر الشهري — الإيجار القديم: المقدّم / الخلو</p>
+    ${fld("المنطقة / العنوان","eRegion",it.region)}
+    <div class="two">${fld("المساحة م²","eArea",it.area,"number",'inputmode="numeric"')}${fld("الدور","eFloor",it.floor)}</div>
+    <div class="two">${fld("الغرف","eRooms",it.rooms,"number",'inputmode="numeric"')}${fld("الحمامات","eBaths",it.baths,"number",'inputmode="numeric"')}</div>
+    <label class="l">الوصف</label><textarea class="inp" id="eDesc" rows="5">${esc(it.desc)}</textarea>
+    <label class="l">الحالة</label><select class="inp" id="eSt">${["","اتباع","اتأجر","محجوز"].map(s => `<option value="${s}" ${it.status===s?"selected":""}>${s || "متاح"}</option>`).join("")}</select>
+    <label class="sw"><input type="checkbox" id="eFeat" ${it.feat?"checked":""}>⭐ عقار مميز (يظهر فوق في الرئيسية)</label>
+    <label class="sw"><input type="checkbox" id="eNotify" ${id?"":"checked"}>🔔 ابعت إشعار للمشتركين بالعقار ده</label>
+    <div class="adm-save"><button class="btn" id="eSave">حفظ ونشر</button><button class="btn ghost" id="eBack">رجوع</button></div>`, true);
+  const drawImgs = () => { $("#eImgs").innerHTML = EDIT.imgs.map((u,k) => `<div style="background-image:url('${esc(u)}')"><button data-ri="${k}">×</button></div>`).join(""); $$("[data-ri]").forEach(b => b.onclick = () => { EDIT.imgs.splice(+b.dataset.ri, 1); drawImgs(); }); };
+  drawImgs();
+  $("#eCat").onchange = e => { $("#eSub").innerHTML = `<option value="">—</option>` + catOf(e.target.value).subs.map(s => `<option>${esc(s)}</option>`).join(""); };
+  $("#eImg").onchange = async e => {
+    const files = [...e.target.files]; if (!files.length) return;
+    toast(`بيرفع ${nf(files.length)} صورة..`);
+    for (const f of files){ try { EDIT.imgs.push(await uploadImg(f)); drawImgs(); } catch(err){ toast("صورة ما اترفعتش"); } }
+    toast("الصور اترفعت ✔"); e.target.value = "";
+  };
+  $("#eBack").onclick = () => admin("items");
+  $("#eSave").onclick = async () => {
+    const g = id => $("#" + id).value.trim(), n = id => g(id) === "" ? "" : Number(g(id));
+    if (!g("eT")) return toast("اكتب عنوان للعقار"), $("#eT").focus();
+    Object.assign(EDIT, {t: g("eT"), cat: g("eCat"), sub: g("eSub"), deal: g("eDeal"), price: n("ePrice"), region: g("eRegion"), area: n("eArea"), floor: g("eFloor"), rooms: n("eRooms"), baths: n("eBaths"), desc: $("#eDesc").value.trim(), status: g("eSt"), feat: $("#eFeat").checked});
+    const k = DR.items.findIndex(i => i.id === EDIT.id);
+    if (k >= 0) DR.items[k] = EDIT; else DR.items.push(EDIT);
+    const notify = $("#eNotify").checked, saved = EDIT;
+    const ok = await publish(true);
+    if (ok && notify && hasAPI() && ONESIGNAL_APP_ID){
+      try { await api("push", {pass: PASS, title: `🏠 ${saved.deal}: ${saved.t}`.slice(0,90), body: `${saved.region ? saved.region + " — " : ""}${saved.price ? nf(saved.price) + " ج.م" : "اعرف التفاصيل"}`, image: (saved.imgs || [])[0] || "", url: pageURL() + "#" + saved.id}); toast("اتنشر واتبعت إشعار 🔔"); } catch(e){}
+    }
+    admin("items");
+  };
+}
+
+async function publish(quiet){
+  const data = structuredClone(DR); delete data.leads;
+  if (!hasAPI()){ D = Object.assign(structuredClone(DR), {leads: D.leads || []}); saveLocal(); renderAll(); toast("اتحفظ على الموبايل ده ✔ (تجريبي)"); return true; }
+  const b = $("#admSave") || $("#eSave"); if (b){ b.disabled = true; b.textContent = "بينشر..."; }
+  try {
+    const r = await api("save", {pass: PASS, data});
+    if (r.ok){ D = structuredClone(DR); saveLocal(); renderAll(); if (!quiet) toast("اتنشر لكل الناس ✔"); else toast("اتنشر ✔"); return true; }
+    toast(r.error === "auth" ? "ادخل تاني" : "حصلت مشكلة في الحفظ");
+  } catch(e){ toast("مفيش اتصال بالإنترنت"); }
+  if (b){ b.disabled = false; b.textContent = "حفظ ونشر"; }
+  return false;
+}
+
+async function loadLeads(){
+  const box = $("#leadBox"); if (!box) return;
+  let list = [];
+  if (hasAPI()){ try { const r = await api("leads", {pass: PASS}); if (!r.ok) return box.textContent = "حصلت مشكلة"; list = r.leads || []; } catch(e){ return box.textContent = "مفيش اتصال بالإنترنت"; } }
+  else list = D.leads || [];
+  LEADS = list;
+  if (!list.length){ box.innerHTML = "لسه مفيش طلبات"; return; }
+  box.className = ""; box.style.cssText = "";
+  box.innerHTML = `<div class="stat"><div class="glass"><b>${nf(list.length)}</b><small>طلب</small></div><div class="glass"><b>${nf(list.filter(l=>l.kind==="want").length)}</b><small>بيدوّر</small></div><div class="glass"><b>${nf(list.filter(l=>l.kind==="own").length)}</b><small>عارض</small></div></div>`
+    + list.map(l => `<div class="lead glass"><div class="hd"><b>${esc(l.name)}</b><span class="k ${l.kind==="own"?"own":""}">${l.kind === "own" ? "عنده عقار" : "بيدوّر"}</span></div>
+      <p>${esc(l.cat)} — ${esc(l.deal)}${l.region ? "\n📍 " + esc(l.region) : ""}${l.price ? "\n💰 " + esc(l.price) : ""}${l.area ? "\n📐 " + esc(l.area) + " م²" : ""}${l.note ? "\n📝 " + esc(l.note) : ""}\n🕒 ${new Date(l.ts).toLocaleString("ar-EG",{dateStyle:"medium",timeStyle:"short"})}</p>
+      <div class="acts"><a class="btn sm wa" target="_blank" rel="noopener" href="https://wa.me/${intl(l.phone)}"><svg class="ic"><use href="#i-wa"/></svg>واتساب</a><a class="btn sm ghost" href="tel:${esc(l.phone)}"><svg class="ic"><use href="#i-call"/></svg><span dir="ltr">${esc(l.phone)}</span></a><button class="btn sm del" data-dl="${esc(l.id)}">حذف</button></div></div>`).join("");
+  $$("[data-dl]").forEach(b => b.onclick = async () => {
+    if (!confirm("حذف الطلب ده؟")) return;
+    if (hasAPI()){ try { await api("leaddel", {pass: PASS, id: b.dataset.dl}); } catch(e){ return toast("مفيش اتصال"); } }
+    else { D.leads = (D.leads || []).filter(l => l.id !== b.dataset.dl); saveLocal(); }
+    loadLeads();
+  });
+}
+
+async function sendPush(){
+  if (!hasAPI() || !ONESIGNAL_APP_ID) return toast("الإشعارات محتاجة الربط الأول");
+  const title = $("#pT").value.trim(), body = $("#pB").value.trim(), id = $("#pI").value;
+  if (!body) return toast("اكتب نص الإشعار");
+  if (!confirm("هيتبعت لكل المشتركين دلوقتي. متأكد؟")) return;
+  const it = D.items.find(i => i.id === id), b = $("#pSend"); b.disabled = true; b.textContent = "بيتبعت...";
+  try { const r = await api("push", {pass: PASS, title, body, image: it && it.imgs && it.imgs[0] || "", url: pageURL() + (id ? "#" + id : "")}); toast(r.ok ? `اتبعت ✔ ${r.recipients ? "لـ " + nf(r.recipients) + " مشترك" : ""}` : "حصلت مشكلة: " + (r.error || "")); }
+  catch(e){ toast("مفيش اتصال"); }
+  b.disabled = false; b.innerHTML = `<svg class="ic"><use href="#i-bell"/></svg>ابعت لكل المشتركين`;
+}
+
+/* ===== البداية ===== */
+renderAll(); syncNotif(); openHash(); loadRemote();
+window.addEventListener("hashchange", openHash);
+</script>
+<script src="/k.js" defer></script>
+</body>
+</html>
