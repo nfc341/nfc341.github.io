@@ -43,6 +43,7 @@
 - الكود في شات كريم (kayan-Code.gs) — مشروع جديد منفصل عن أحمد عامر
 - البيانات data.json والطلبات leads.json والصور في فولدر «Kayan - تطبيق كيان» على درايف
 - الأوامر: lead (من غير كلمة سر) / login / save / upload / push / leads / leaddel / setpass
+- OneSignal App ID: 5515baaa-e768-4672-bb51-52fd2d513873
 - رابط البرنامج: https://script.google.com/macros/s/AKfycbyW1vkHne-XN5n977ygPgpHrfzpihS26cR2zM4Dy8CmXfJX68Cu0AkcnQqwE2cG0I6-Ow/exec
 - بعد النشر: رابط البرنامج يتحط في API_URL، ورقم تطبيق OneSignal في ONESIGNAL_APP_ID (في index.html وفي الكود)
 
