@@ -207,6 +207,15 @@ html[dir=rtl] .team-t:after{background:linear-gradient(270deg,var(--line),transp
 .stamps span svg{width:55%;height:55%;color:var(--ac);opacity:.45}
 .stamps span.free{border:1.5px solid var(--ac);background:rgba(212,175,55,.12)}
 .stamps span.free svg{opacity:1}
+.stamps span.on{border:1.5px solid var(--ac);background:rgba(212,175,55,.18)}
+.stamps span.on svg{opacity:1}
+.stamps span.free.ready{box-shadow:0 0 0 3px rgba(212,175,55,.25),0 0 18px rgba(212,175,55,.55);animation:loyPulse 1.6s ease-in-out infinite}
+@keyframes loyPulse{50%{transform:scale(1.08)}}
+.loy-st{margin-top:10px;font-size:13.5px;line-height:1.8}
+.loy-st b{color:var(--ac)}
+.loy-row{display:flex;gap:8px;margin-top:12px}
+.loy-ch{background:none;border:0;color:var(--mut);font-size:12px;text-decoration:underline;cursor:pointer;padding:0;margin-inline-start:6px}
+.loy-big{font-size:42px;font-weight:800;color:var(--ac);text-align:center;margin:6px 0}
 .inp{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--tx);font-size:14.5px;outline:none}
 .inp:focus{border-color:var(--ac)}
 .lock-big{text-align:center;padding:28px 18px}
@@ -2743,8 +2752,8 @@ const DEFAULTS = {
     lat: "", lng: "",
     address_ar: "",
     address_en: "",
-    loyalty_ar: "كل ١٠ حلاقات.. الحلاقة الحادية عشر عليّا 🎁",
-    loyalty_en: "Every 10 cuts.. the 11th is on me 🎁",
+    loyalty_ar: "كل ١٠ حلاقات.. العاشرة مجانًا 🎁",
+    loyalty_en: "Every 10 cuts.. the 10th is free 🎁",
     hours: [
       {open:"13:00", close:"03:00", off:false},
       {open:"13:00", close:"03:00", off:false},
@@ -2861,7 +2870,12 @@ const T = {
   noSupP:{ar:"المتصفح ده مش بيدعم الإشعارات. افتح الصفحة في كروم أو سفاري (من الثلاث نقط ← فتح في المتصفح).",en:"This browser can't show notifications. Open the page in Chrome or Safari (⋯ → Open in browser)."},
   ok:{ar:"تمام",en:"OK"}, copied:{ar:"اتنسخ ✔",en:"Copied ✔"}, endsIn:{ar:"باقي",en:"Ends in"}, ended:{ar:"العرض خلص",en:"Offer ended"},
   showCode:{ar:"ورّي الكود للحلاق",en:"Show this code at the shop"},
-  loyaltyT:{ar:"كارت الولاء",en:"Loyalty Card"}, referT:{ar:"هات صاحبك",en:"Bring a Friend"},
+  loyaltyT:{ar:"كارت الولاء",en:"Loyalty Card"},
+  loyPh:{ar:"رقم موبايلك",en:"Your phone number"}, loyShow:{ar:"اعرض كارتي",en:"Show my card"},
+  loyBad:{ar:"اكتب رقم موبايل صح (١١ رقم)",en:"Enter a valid 11-digit number"}, loyWait:{ar:"لحظة..",en:"Loading.."},
+  loyLeft:{ar:"فاضلك",en:"Left"}, loyCuts:{ar:"حلاقات وتاخد العاشرة مجانًا",en:"cuts until your free one"},
+  loyReady:{ar:"🎉 حلاقتك الجاية مجانًا.. قول لأحمد",en:"🎉 Your next cut is free!"},
+  loyChange:{ar:"غيّر الرقم",en:"Change"}, loyNet:{ar:"مفيش اتصال.. جرّب تاني",en:"No connection, try again"}, referT:{ar:"هات صاحبك",en:"Bring a Friend"},
   referP:{ar:"اكتب اسمك وابعت الكود لصاحبك. لما ييجي بيه، الاتنين ياخدوا خصم ١٥٪.",en:"Enter your name and send the code to a friend. When they come, you both get 15% off."},
   yourName:{ar:"اسمك",en:"Your name"}, makeCode:{ar:"اعمل الكود وابعته",en:"Create & share code"},
   cart:{ar:"طلبك",en:"Your Order"}, total:{ar:"الإجمالي",en:"Total"}, orderWa:{ar:"ابعت الطلب على واتساب",en:"Send order on WhatsApp"},
@@ -3082,10 +3096,51 @@ function offerCard(o){
     <div class="foot">${o.code ? `<span class="code" data-copy="${esc(o.code)}" title="${t("showCode")}">${esc(o.code)}</span>` : "<span></span>"}
     ${o.ends ? `<span class="timer" data-ends="${o.ends}"><svg class="ic"><use href="#i-clock"/></svg>${tl}</span>` : ""}</div></div>`;
 }
-function loyaltyCard(){
-  const stamps = Array.from({length:10},(_,i)=>`<span class="${i===9?"free":""}"><svg><use href="#${i===9?"i-gift":"i-cut"}"/></svg></span>`).join("");
-  return `<div class="offer glass"><h3>${t("loyaltyT")}</h3><p>${esc(L(D.info,"loyalty_"))}</p><div class="stamps">${stamps}</div></div>`;
+/* ===== كارت الولاء: ٩ حلاقات بفلوس والعاشرة مجانًا (العدّ عند أحمد برقم الموبايل) ===== */
+const LOY_N = 10;
+let LOY = { phone: ls.get("aa_phone",""), n: null, busy: false };
+const normPhone = v => String(v||"").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/\D/g,"").replace(/^0020|^20(?=1)/,"0");
+const okPhone = p => /^01[0125]\d{8}$/.test(p);
+function loyText(){
+  const v = L(D.info,"loyalty_") || "";
+  if (/الحادية|11th/.test(v)) return LANG==="ar" ? "كل ١٠ حلاقات.. العاشرة مجانًا 🎁" : "Every 10 cuts.. the 10th is free 🎁";
+  return v;
 }
+function loyaltyCard(){
+  const n = LOY.n || 0, ready = n >= LOY_N - 1;
+  const stamps = Array.from({length:LOY_N},(_,i)=>{
+    const last = i === LOY_N - 1;
+    const cls = last ? "free" + (ready ? " ready" : "") : (i < n ? "on" : "");
+    return `<span class="${cls}"><svg><use href="#${last?"i-gift":"i-cut"}"/></svg></span>`; }).join("");
+  let foot;
+  if (LOY.phone && LOY.n !== null){
+    foot = `<div class="loy-st">${ready ? `<b>${t("loyReady")}</b>` : `${t("loyLeft")} <b>${nf(LOY_N - 1 - n)}</b> ${t("loyCuts")}`}
+      <br><span class="mut" dir="ltr">${esc(LOY.phone)}</span><button class="loy-ch" data-loych>${t("loyChange")}</button></div>`;
+  } else if (LOY.phone && LOY.busy){
+    foot = `<div class="loy-st mut">${t("loyWait")}</div>`;
+  } else {
+    foot = `<div class="loy-row"><input class="inp" data-loyin type="tel" inputmode="numeric" dir="ltr" placeholder="${t("loyPh")}" value="${esc(LOY.phone)}">
+      <button class="btn" data-loygo style="white-space:nowrap">${t("loyShow")}</button></div>`;
+  }
+  return `<div class="offer glass"><h3>${t("loyaltyT")}</h3><p>${esc(loyText())}</p><div class="stamps">${stamps}</div>${foot}</div>`;
+}
+async function loyFetch(){
+  if (!LOY.phone || !hasAPI() || LOY.busy) return;
+  LOY.busy = true; LOY.err = false; renderOffers();
+  try { const r = await api("card", {phone: LOY.phone}); if (r.ok) LOY.n = r.n || 0; else if (r.error === "unknown") LOY.n = 0; }
+  catch(e){ LOY.err = true; toast(t("loyNet")); }
+  LOY.busy = false; renderOffers();
+}
+document.addEventListener("click", e => {
+  const go = e.target.closest("[data-loygo]");
+  if (go){
+    const inp = go.parentElement.querySelector("[data-loyin]"), p = normPhone(inp.value);
+    if (!okPhone(p)){ toast(t("loyBad")); return inp.focus(); }
+    LOY.phone = p; LOY.n = null; LOY.err = false; ls.set("aa_phone", p); loyFetch(); return;
+  }
+  if (e.target.closest("[data-loych]")){ LOY.phone = ""; LOY.n = null; ls.set("aa_phone",""); renderOffers(); }
+});
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("[data-loyin]")) e.target.parentElement.querySelector("[data-loygo]").click(); });
 function referCard(){
   const saved = ls.get("aa_ref","");
   return `<div class="offer glass"><h3>${t("referT")}</h3><p>${t("referP")}</p>
@@ -3099,6 +3154,7 @@ function renderOffers(){
     $("#offersBox").innerHTML = `<div class="sec-t"><span>${t("offers")} 🎁</span></div>` + list;
     $("#homeOffer").innerHTML = active[0] ? offerCard(active[0]) : loyaltyCard();
     const rb = $("#refBtn"); if (rb) rb.onclick = makeRef;
+    if (LOY.phone && LOY.n === null && !LOY.busy && !LOY.err) loyFetch();
   } else {
     $("#offersBox").innerHTML = `<div class="glass lock-big"><svg class="ic"><use href="#i-lock"/></svg><h3>${t("lockBigT")}</h3><p>${t("lockBigP")}</p><button class="btn block" data-enable><svg class="ic"><use href="#i-bell"/></svg>${t("enableNow")}</button></div><div class="blur-preview">${active.slice(0,2).map(offerCard).join("")}</div>`;
     $("#homeOffer").innerHTML = `<div class="glass lockcard"><svg class="ic"><use href="#i-lock"/></svg><div><b>${t("lockedT")}</b><small>${t("lockedS")}</small></div><button class="btn" data-enable><svg class="ic"><use href="#i-bell"/></svg>${t("enable")}</button></div>`;
@@ -3256,7 +3312,7 @@ const uid = p => p + Date.now().toString(36) + Math.floor(Math.random()*99);
 
 function openAdmin(sec){
   if (!DRAFT) DRAFT = structuredClone(D);
-  const tabs = [["stats","التفاعل"],["info","البيانات"],["services","الخدمات"],["products","المتجر"],["offers","العروض"],["gallery","الشغل"],["team","الفريق"],["push","إشعار"],["sec","الأمان"]];
+  const tabs = [["stats","التفاعل"],["info","البيانات"],["services","الخدمات"],["products","المتجر"],["offers","العروض"],["loyalty","الولاء"],["gallery","الشغل"],["team","الفريق"],["push","إشعار"],["sec","الأمان"]];
   let body = "";
   const d = DRAFT;
   if (sec === "info"){
@@ -3307,6 +3363,15 @@ function openAdmin(sec){
   if (sec === "gallery"){
     body = `<div class="adm-item glass"><label>ضيف صور من شغلك</label><input type="file" accept="image/*" multiple class="inp" id="galIn"></div>
       <div class="gal-adm">${d.gallery.map((g,k)=>`<div style="background-image:url('${g}')"><button data-del="gallery.${k}">×</button></div>`).join("")}</div>`;
+  }
+  if (sec === "loyalty"){
+    body = `<div class="adm-item glass">
+      <label>رقم موبايل الزبون</label>
+      <input class="inp" id="lyPhone" type="tel" inputmode="numeric" dir="ltr" placeholder="01xxxxxxxxx" value="${esc(ls.get("aa_lyLast",""))}">
+      <div class="two"><button class="btn block" id="lyAdd">✂️ سجّل حلاقة</button><button class="btn ghost block" id="lyChk">شوف كارته</button></div>
+      <div id="lyOut" class="mut" style="text-align:center;padding:10px 0;line-height:1.9"></div>
+      <button class="btn ghost block" id="lyUndo" style="font-size:13px">↩︎ شيل آخر حلاقة (لو سجلتها غلط)</button>
+      <p class="mut" style="font-size:12px;line-height:1.8">كل ما الزبون يحلق، اكتب رقمه ودوس «سجّل حلاقة». بعد ٩ حلاقات، المرة العاشرة هتطلعلك «الحلاقة دي مجانًا» والكارت يبدأ من الأول لوحده.</p></div>`;
   }
   if (sec === "stats"){
     body = `<div id="stBox" class="mut" style="text-align:center;padding:30px 0">لحظة.. بجيب الأرقام</div>`;
@@ -3359,6 +3424,7 @@ function openAdmin(sec){
     sp.disabled = false;
   };
   if (sec === "stats") loadStats();
+  if (sec === "loyalty") bindLoyAdmin();
   const hb = $("#hereBtn"); if (hb) hb.onclick = () => navigator.geolocation.getCurrentPosition(p => { DRAFT.info.lat = +p.coords.latitude.toFixed(6); DRAFT.info.lng = +p.coords.longitude.toFixed(6); openAdmin("info"); toast("اتحدد مكان المحل ✔"); }, () => toast("مش قادر أحدد المكان"), {enableHighAccuracy:true});
   const ps = $("#pSend"); if (ps) ps.onclick = async () => {
     if (hasAPI()){
@@ -3468,6 +3534,33 @@ document.addEventListener("click", e => {
   if (!ev && el.matches("[data-qr]")) ev = "qr_" + el.dataset.qr;
   if (ev) track(ev);
 }, true);
+
+/* ===== لوحة كارت الولاء ===== */
+function bindLoyAdmin(){
+  const out = $("#lyOut");
+  const show = r => {
+    if (r.free){ out.innerHTML = `<div class="loy-big">🎁</div><b style="color:var(--ac);font-size:18px">الحلاقة دي مجانًا</b><br>الكارت رجع من الأول`; return; }
+    const n = r.n || 0;
+    out.innerHTML = `<div class="loy-big">${nf(n)} / ${nf(LOY_N - 1)}</div>` + (n >= LOY_N - 1 ? `<b style="color:var(--ac)">الحلاقة الجاية مجانًا 🎉</b>` : `فاضله ${nf(LOY_N - 1 - n)} وياخد العاشرة مجانًا`);
+  };
+  const run = async (op, btn) => {
+    const p = normPhone($("#lyPhone").value);
+    if (!okPhone(p)) return toast("اكتب رقم صح (١١ رقم)");
+    if (!hasAPI()) return toast("محتاج الربط ببرنامج جوجل");
+    if (op === "undo" && !confirm("هتشيل آخر حلاقة من كارت " + p + ". متأكد؟")) return;
+    ls.set("aa_lyLast", p); btn.disabled = true; out.textContent = "لحظة...";
+    try {
+      const r = await api(op === "check" ? "card" : "stamp", {pass: ADMIN_PASS, phone: p, op});
+      if (r.ok){ show(r); if (op === "add") toast(r.free ? "مجانًا 🎁" : "اتسجلت ✔"); }
+      else out.textContent = r.error === "unknown" ? "حدّث كود برنامج جوجل الأول" : r.error === "auth" ? "ادخل لوحة التحكم تاني" : "حصلت مشكلة";
+    } catch(e){ out.textContent = "مفيش اتصال بالإنترنت"; }
+    btn.disabled = false;
+  };
+  $("#lyAdd").onclick = e => run("add", e.currentTarget);
+  $("#lyChk").onclick = e => run("check", e.currentTarget);
+  $("#lyUndo").onclick = e => run("undo", e.currentTarget);
+  $("#lyPhone").onkeydown = e => { if (e.key === "Enter") $("#lyAdd").click(); };
+}
 
 /* ===== لوحة التفاعل ===== */
 const EVN = {call:"اتصال 📞", wa:"واتساب 💬", dir:"وصّلني 📍", save:"حفظ الرقم 👤", book:"حجز خدمة ✂️", order:"طلب من المتجر 🛍", notif:"فعّل الإشعارات 🔔", install:"ثبّت التطبيق 📲", insta:"إنستجرام", tiktok:"تيك توك", fb:"فيسبوك", team:"كلّم حد من الفريق", qr_insta:"كود إنستجرام", qr_wallet:"كود المحفظة", qr_page:"كود الصفحة"};
