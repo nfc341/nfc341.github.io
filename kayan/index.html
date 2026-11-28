@@ -624,13 +624,14 @@ function openHash(){ const h = location.hash.slice(1); if (h && D.items.some(i =
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
 const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
 const notifOK = () => ("Notification" in window) && Notification.permission === "granted";
-let OS = null, OSERR = "";
+let OS = null, OSERR = "", OSSTEP = "sdk not loaded";
 if (ONESIGNAL_APP_ID){
   window.OneSignalDeferred = window.OneSignalDeferred || [];
   OneSignalDeferred.push(async function(OneSignal){
+    OSSTEP = "init started";
     try {
       await OneSignal.init({ appId: ONESIGNAL_APP_ID, serviceWorkerPath: "kayan/OneSignalSDKWorker.js", serviceWorkerUpdaterPath: "kayan/OneSignalSDKUpdaterWorker.js", serviceWorkerParam: { scope: "/kayan/" }, promptOptions: { autoPrompt: false }, welcomeNotification: { disable: false } });
-      OS = OneSignal;
+      OS = OneSignal; OSSTEP = "ready";
       OneSignal.Notifications.addEventListener("permissionChange", syncNotif);
       OneSignal.User.PushSubscription.addEventListener("change", syncNotif);
       if (notifOK() && !subscribed()){ try { await OneSignal.User.PushSubscription.optIn(); } catch(e){} }
@@ -639,7 +640,7 @@ if (ONESIGNAL_APP_ID){
   });
 }
 /* مشترك فعلًا في كيان = إذن المتصفح + اشتراك OneSignal (الإذن لوحده ممكن يكون جاي من صفحة تانية على نفس الموقع) */
-function subscribed(){ try { return notifOK() && (!OS || (OS.User.PushSubscription.optedIn && !!OS.User.PushSubscription.id)); } catch(e){ return notifOK(); } }
+function subscribed(){ try { if (!notifOK()) return false; if (!ONESIGNAL_APP_ID) return true; return !!OS && OS.User.PushSubscription.optedIn && !!OS.User.PushSubscription.id; } catch(e){ return false; } }
 function syncNotif(){ const on = subscribed(); $("#notifCard").classList.toggle("hidden", on); $("#bellDot").classList.toggle("hidden", on); }
 async function enableNotifs(){
   if (isIOS && !standalone) return openSheet(`<h2>🔔 الإشعارات على الآيفون</h2><p class="mut" style="line-height:1.9">الآيفون محتاج تثبّت التطبيق الأول:</p><ol class="steps"><li>دوس زرار المشاركة تحت في سفاري</li><li>اختار «إضافة إلى الشاشة الرئيسية»</li><li>افتح كيان من الأيقونة ودوس «فعّل» تاني</li></ol><button class="btn block" onclick="closeSheet()">تمام</button>`);
@@ -663,7 +664,7 @@ function notifDiag(){
   try { if (OS){ opted = String(OS.User.PushSubscription.optedIn); id = OS.User.PushSubscription.id || "فاضي"; } } catch(e){}
   openSheet(`<h2>🔔 الاشتراك لسه ما تمّش</h2><p class="mut" style="line-height:1.9">صوّر الشاشة دي وابعتها لكريم:</p>
     <div class="glass form" dir="ltr" style="font-size:13px;line-height:2;text-align:left;word-break:break-all">
-    permission: ${esc(("Notification" in window) ? Notification.permission : "none")}<br>OneSignal loaded: ${!!OS}<br>optedIn: ${esc(opted)}<br>sub id: ${esc(id)}<br>standalone: ${!!standalone}<br>sw: ${"serviceWorker" in navigator}<br>error: ${esc(OSERR || "-")}<br>ua: ${esc(navigator.userAgent.slice(0,90))}</div>
+    permission: ${esc(("Notification" in window) ? Notification.permission : "none")}<br>OneSignal loaded: ${!!OS}<br>optedIn: ${esc(opted)}<br>sub id: ${esc(id)}<br>standalone: ${!!standalone}<br>sw: ${"serviceWorker" in navigator}<br>step: ${esc(OSSTEP)}<br>error: ${esc(OSERR || "-")}<br>v: 3<br>ua: ${esc(navigator.userAgent.slice(0,90))}</div>
     <button class="btn block" style="margin-top:12px" onclick="closeSheet();enableNotifs()">جرّب تاني</button>`);
 }
 
