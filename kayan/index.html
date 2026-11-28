@@ -632,11 +632,15 @@ if (ONESIGNAL_APP_ID){
       await OneSignal.init({ appId: ONESIGNAL_APP_ID, serviceWorkerPath: "kayan/OneSignalSDKWorker.js", serviceWorkerUpdaterPath: "kayan/OneSignalSDKUpdaterWorker.js", serviceWorkerParam: { scope: "/kayan/" }, promptOptions: { autoPrompt: false }, welcomeNotification: { disable: false } });
       OS = OneSignal;
       OneSignal.Notifications.addEventListener("permissionChange", syncNotif);
-      if (notifOK() && !OneSignal.User.PushSubscription.optedIn){ try { await OneSignal.User.PushSubscription.optIn(); } catch(e){} }
+      OneSignal.User.PushSubscription.addEventListener("change", syncNotif);
+      if (notifOK() && !subscribed()){ try { await OneSignal.User.PushSubscription.optIn(); } catch(e){} }
+      syncNotif();
     } catch(e){ console.warn("OneSignal", e); }
   });
 }
-function syncNotif(){ const on = notifOK(); $("#notifCard").classList.toggle("hidden", on); $("#bellDot").classList.toggle("hidden", on); }
+/* مشترك فعلًا في كيان = إذن المتصفح + اشتراك OneSignal (الإذن لوحده ممكن يكون جاي من صفحة تانية على نفس الموقع) */
+function subscribed(){ try { return notifOK() && (!OS || (OS.User.PushSubscription.optedIn && !!OS.User.PushSubscription.id)); } catch(e){ return notifOK(); } }
+function syncNotif(){ const on = subscribed(); $("#notifCard").classList.toggle("hidden", on); $("#bellDot").classList.toggle("hidden", on); }
 async function enableNotifs(){
   if (isIOS && !standalone) return openSheet(`<h2>🔔 الإشعارات على الآيفون</h2><p class="mut" style="line-height:1.9">الآيفون محتاج تثبّت التطبيق الأول:</p><ol class="steps"><li>دوس زرار المشاركة تحت في سفاري</li><li>اختار «إضافة إلى الشاشة الرئيسية»</li><li>افتح كيان من الأيقونة ودوس «فعّل» تاني</li></ol><button class="btn block" onclick="closeSheet()">تمام</button>`);
   if (!("Notification" in window)) return openSheet(`<h2>افتح في المتصفح</h2><p class="mut" style="line-height:1.9">المتصفح ده مش بيدعم الإشعارات. افتح الرابط في كروم أو سفاري.</p><button class="btn block" onclick="closeSheet()">تمام</button>`);
@@ -645,10 +649,13 @@ async function enableNotifs(){
     if (OS) await OS.Notifications.requestPermission(); else await Notification.requestPermission();
     if (OS && notifOK()) { try { await OS.User.PushSubscription.optIn(); } catch(e){} }
   } catch(e){}
-  syncNotif(); if (notifOK()) toast("الإشعارات اتفعّلت 🔔");
+  for (let i = 0; i < 10 && OS && notifOK() && !subscribed(); i++) await new Promise(r => setTimeout(r, 500));
+  syncNotif();
+  if (subscribed()) toast("الإشعارات اتفعّلت 🔔");
+  else if (notifOK()) toast(OS ? "لحظة.. جرّب تدوس الجرس تاني" : "خدمة الإشعارات لسه بتحمّل.. جرّب كمان شوية");
 }
 document.addEventListener("click", e => { if (e.target.closest("[data-enable]")) enableNotifs(); });
-$("#bellBtn").onclick = () => notifOK() ? toast("الإشعارات شغالة ✔") : enableNotifs();
+$("#bellBtn").onclick = () => subscribed() ? toast("الإشعارات شغالة ✔") : enableNotifs();
 
 /* ===== تثبيت التطبيق ===== */
 let installEvt = null;
