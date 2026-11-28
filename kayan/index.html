@@ -624,7 +624,7 @@ function openHash(){ const h = location.hash.slice(1); if (h && D.items.some(i =
 const isIOS = /iphone|ipad|ipod/i.test(navigator.userAgent);
 const standalone = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
 const notifOK = () => ("Notification" in window) && Notification.permission === "granted";
-let OS = null;
+let OS = null, OSERR = "";
 if (ONESIGNAL_APP_ID){
   window.OneSignalDeferred = window.OneSignalDeferred || [];
   OneSignalDeferred.push(async function(OneSignal){
@@ -635,7 +635,7 @@ if (ONESIGNAL_APP_ID){
       OneSignal.User.PushSubscription.addEventListener("change", syncNotif);
       if (notifOK() && !subscribed()){ try { await OneSignal.User.PushSubscription.optIn(); } catch(e){} }
       syncNotif();
-    } catch(e){ console.warn("OneSignal", e); }
+    } catch(e){ OSERR = String(e && e.message || e); console.warn("OneSignal", e); }
   });
 }
 /* مشترك فعلًا في كيان = إذن المتصفح + اشتراك OneSignal (الإذن لوحده ممكن يكون جاي من صفحة تانية على نفس الموقع) */
@@ -652,10 +652,20 @@ async function enableNotifs(){
   for (let i = 0; i < 10 && OS && notifOK() && !subscribed(); i++) await new Promise(r => setTimeout(r, 500));
   syncNotif();
   if (subscribed()) toast("الإشعارات اتفعّلت 🔔");
-  else if (notifOK()) toast(OS ? "لحظة.. جرّب تدوس الجرس تاني" : "خدمة الإشعارات لسه بتحمّل.. جرّب كمان شوية");
+  else if (notifOK()) notifDiag();
 }
 document.addEventListener("click", e => { if (e.target.closest("[data-enable]")) enableNotifs(); });
 $("#bellBtn").onclick = () => subscribed() ? toast("الإشعارات شغالة ✔") : enableNotifs();
+
+/* تقرير صغير لو الاشتراك ما تمّش — يتصوّر ويتبعت لكريم */
+function notifDiag(){
+  let opted = "-", id = "-";
+  try { if (OS){ opted = String(OS.User.PushSubscription.optedIn); id = OS.User.PushSubscription.id || "فاضي"; } } catch(e){}
+  openSheet(`<h2>🔔 الاشتراك لسه ما تمّش</h2><p class="mut" style="line-height:1.9">صوّر الشاشة دي وابعتها لكريم:</p>
+    <div class="glass form" dir="ltr" style="font-size:13px;line-height:2;text-align:left;word-break:break-all">
+    permission: ${esc(("Notification" in window) ? Notification.permission : "none")}<br>OneSignal loaded: ${!!OS}<br>optedIn: ${esc(opted)}<br>sub id: ${esc(id)}<br>standalone: ${!!standalone}<br>sw: ${"serviceWorker" in navigator}<br>error: ${esc(OSERR || "-")}<br>ua: ${esc(navigator.userAgent.slice(0,90))}</div>
+    <button class="btn block" style="margin-top:12px" onclick="closeSheet();enableNotifs()">جرّب تاني</button>`);
+}
 
 /* ===== تثبيت التطبيق ===== */
 let installEvt = null;
