@@ -49,7 +49,7 @@ svg.ic{width:20px;height:20px;flex:none}
 .splash{position:fixed;inset:0;z-index:100;background:#05080f url(splash.jpg) center/cover no-repeat;display:flex;align-items:flex-end;justify-content:center;transition:opacity .6s,visibility .6s}
 .splash.out{opacity:0;visibility:hidden}
 .splash .bar{width:58%;height:4px;border-radius:9px;background:rgba(255,255,255,.12);margin-bottom:12vh;overflow:hidden;box-shadow:var(--glow)}
-.splash .bar b{display:block;height:100%;width:0;background:var(--grad);animation:load 5s linear forwards}
+.splash .bar b{display:block;height:100%;width:0;background:var(--grad);animation:load 3s linear forwards}
 @keyframes load{to{width:100%}}
 
 /* ===== الهيدر ===== */
@@ -89,6 +89,26 @@ label.l{display:block;font-size:13px;color:var(--mut);margin:10px 2px 6px}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;padding:8px 15px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--tx);font-size:13.5px;font-weight:600;white-space:nowrap}
 .chip.on{background:var(--grad);border-color:transparent;box-shadow:var(--glow)}
+
+/* ===== التحية + الوضع الفاتح ===== */
+.greet{font-size:14px;font-weight:700;color:var(--c1);margin-bottom:6px}
+.icb.txt{font-weight:800;font-size:14px}
+body.light{--bg:#eaf4fa;--tx:#0b1726;--mut:rgba(11,23,38,.62);--card:rgba(255,255,255,.62);--card2:rgba(255,255,255,.85);--line:rgba(0,130,170,.2);--glow:0 0 18px rgba(0,170,220,.25)}
+body.light .aurora{background:radial-gradient(ellipse at 50% 0%,#dff3ff 0%,var(--bg) 60%)}
+body.light .aurora i{opacity:.35;mix-blend-mode:multiply}
+body.light .aurora::after{background:rgba(234,244,250,.55)}
+body.light .top{background:rgba(255,255,255,.6)}
+body.light .nav{background:rgba(255,255,255,.8)}
+body.light .sheet{background:#f7fbfe}
+body.light .sheet .x{color:var(--tx)}
+body.light .inp{background:rgba(255,255,255,.85)}
+body.light select.inp option{background:#fff;color:#111}
+body.light .deals button{background:rgba(255,255,255,.6)}
+body.light .dacts,body.light .adm-save{background:rgba(247,251,254,.96)}
+body.light .ddesc{color:rgba(11,23,38,.85)}
+body.light .item .ph>svg,body.light .gal .noimg svg{color:rgba(255,255,255,.85)}
+body.light .btn.ghost{color:var(--tx)}
+body.light .chip.on,body.light .tabs2 button.on,body.light .adm-tabs button.on{color:#fff}
 
 /* ===== الرئيسية ===== */
 .hero{padding:22px 18px;position:relative;overflow:hidden}
@@ -258,6 +278,8 @@ label.l{display:block;font-size:13px;color:var(--mut);margin:10px 2px 6px}
 <header class="top">
   <div class="logo" id="brand" role="button" aria-label="كيان"></div>
   <div class="t"><b id="hName">كيان للتسويق العقاري</b><small>Kayan Real Estate Marketing</small></div>
+  <button class="icb txt" id="langBtn" aria-label="Language">EN</button>
+  <button class="icb" id="themeBtn" aria-label="السطوع"><svg class="ic"><use href="#i-sun"/></svg></button>
   <button class="icb" id="bellBtn" aria-label="الإشعارات"><svg class="ic"><use href="#i-bell"/></svg><i class="dot hidden" id="bellDot"></i></button>
 </header>
 
@@ -265,6 +287,7 @@ label.l{display:block;font-size:13px;color:var(--mut);margin:10px 2px 6px}
   <!-- الرئيسية -->
   <section class="view on" id="v-home">
     <div class="hero glass">
+      <p class="greet" id="greet"></p>
       <h1>لاقي <span>عقارك</span> مع كيان</h1>
       <p id="heroP">شقق بيع وإيجار جديد وقديم، أراضي، فيلل، عمارات ومحلات.. كله في مكان واحد.</p>
       <div class="search"><input class="inp" id="hq" placeholder="دوّر بالمنطقة أو نوع العقار.."><button class="btn" id="hqBtn" aria-label="بحث"><svg class="ic"><use href="#i-search"/></svg></button></div>
@@ -376,6 +399,8 @@ label.l{display:block;font-size:13px;color:var(--mut);margin:10px 2px 6px}
   <symbol id="i-shop" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3 9l2-5h14l2 5M3 9h18a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0zM5 12v9h14v-9M10 21v-5h4v5"/></symbol>
   <symbol id="i-office" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" d="M3 21h18M5 21V8h14v13M9 8V4h6v4M8 12h2M14 12h2M8 16h2M14 16h2"/></symbol>
   <symbol id="i-dl" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 3v12M7 10l5 5 5-5M5 21h14"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" d="M12 17a5 5 0 1 0 0-10 5 5 0 0 0 0 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></symbol>
   <symbol id="i-gear" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></symbol>
 </svg>
 
@@ -385,18 +410,64 @@ label.l{display:block;font-size:13px;color:var(--mut);margin:10px 2px 6px}
    ===================================================== */
 const API_URL = "https://script.google.com/macros/s/AKfycbyW1vkHne-XN5n977ygPgpHrfzpihS26cR2zM4Dy8CmXfJX68Cu0AkcnQqwE2cG0I6-Ow/exec";            // رابط برنامج جوجل بعد النشر (لو فاضي الصفحة بتشتغل تجريبي على الموبايل)
 const ONESIGNAL_APP_ID = "5515baaa-e768-4672-bb51-52fd2d513873";   // رقم تطبيق الإشعارات من OneSignal
-const SPLASH_MS = 5000;
+const SPLASH_MS = 3000;
 
 const hasAPI = () => /^https:\/\/script\.google\.com\//.test(API_URL);
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const nf = n => Number(n || 0).toLocaleString("ar-EG");
+let LANG = (() => { try { return localStorage.getItem("kayan_lang") || "ar"; } catch(e){ return "ar"; } })();
+const nf = n => Number(n || 0).toLocaleString(LANG === "en" ? "en-US" : "ar-EG");
 const ls = { get(k,d){ try { const v = localStorage.getItem(k); return v === null ? d : v; } catch(e){ return d; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
-const toast = m => { const t = $("#toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2300); };
+const toast = m => { const t = $("#toast"); t.textContent = T(m); t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 2300); };
 const uid = p => p + Date.now().toString(36) + Math.floor(Math.random()*999);
 const pageURL = () => location.origin + location.pathname;
 const intl = p => { p = String(p).replace(/\D/g,""); if (p.startsWith("0")) p = "2" + p; return p; };
 async function api(action, payload){ const r = await fetch(API_URL, {method:"POST", body: JSON.stringify(Object.assign({action}, payload || {}))}); return r.json(); }
+
+/* ===== الترجمة (الواجهة بس — كلام العقارات نفسه بيفضل زي ما المكتب كتبه) ===== */
+const EN = {
+ "كيان للتسويق العقاري":"Kayan Real Estate","لاقي":"Find your","عقارك":"property","مع كيان":"with Kayan",
+ "شقق بيع وإيجار جديد وقديم، أراضي، فيلل، عمارات ومحلات.. كله في مكان واحد.":"Apartments for sale & rent, land, villas, buildings and shops — all in one place.",
+ "دوّر بالمنطقة أو نوع العقار..":"Search by area or property type..",
+ "فعّل الإشعارات":"Turn on notifications","أول ما ينزل عقار جديد يوصلك على طول":"Get notified the moment a new property is listed","فعّل":"Enable",
+ "ثبّت تطبيق كيان":"Install the Kayan app","هيبقى على شاشتك زي أي تطبيق":"Add it to your home screen like any app","ثبّت":"Install",
+ "الأقسام":"Categories","✨ عقارات مميزة":"✨ Featured","الكل":"All","أحدث العقارات":"Latest listings",
+ "مش لاقي اللي بتدوّر عليه؟":"Can't find what you need?","قولّنا عايز إيه وإحنا ندوّرلك":"Tell us what you want and we'll find it","اطلب عقار":"Request a property",
+ "الرئيسية":"Home","العقارات":"Listings","المفضلة":"Favorites","تواصل":"Contact","❤️ المفضلة":"❤️ Favorites",
+ "الأحدث":"Newest","الأرخص":"Lowest price","الأغلى":"Highest price","الأكبر مساحة":"Largest","بيع وإيجار":"Sale & rent",
+ "المنطقة أو كلمة..":"Area or keyword..","أقصى سعر":"Max price",
+ "🔎 بدوّر على عقار":"🔎 Looking for","🏠 عندي عقار":"🏠 I have a property",
+ "قولّنا بتدوّر على إيه 🔎":"Tell us what you're looking for 🔎","وإحنا نكلّمك أول ما نلاقي اللي يناسبك":"We'll call you as soon as we find a match",
+ "عايز تبيع أو تأجّر؟ 🏠":"Want to sell or rent out? 🏠","ابعت بيانات عقارك وإحنا نسوّقهولك":"Send us your property details and we'll market it",
+ "الاسم":"Name","رقم الموبايل":"Mobile number","النوع":"Type","عايز":"Want to","للـ":"For","المنطقة":"Area","الميزانية":"Budget","السعر المطلوب":"Asking price",
+ "بالجنيه":"In EGP","المساحة (م²)":"Area (m²)","تفاصيل تانية":"Other details","ابعت الطلب":"Send request",
+ "عدد الغرف، الدور، التشطيب..":"Rooms, floor, finishing..","التشطيب، الدور، العداد، المرافق..":"Finishing, floor, utilities..",
+ "واتساب":"WhatsApp","رد سريع على طول":"Quick reply","فيسبوك":"Facebook","تابع صفحتنا":"Follow our page","العنوان":"Address","افتح الخريطة":"Open map",
+ "المواعيد":"Hours","ابعت التطبيق لحد":"Share the app","شارك كيان مع صاحبك":"Share Kayan with a friend","اتصال":"Call",
+ "المساحة":"Area","الغرف":"Rooms","الحمامات":"Baths","الدور":"Floor","استفسر":"Ask",
+ "بيع":"Sale","إيجار جديد":"New rent","إيجار قديم":"Old rent","اتباع":"Sold","اتأجر":"Rented","محجوز":"Reserved",
+ "شقق":"Apartments","أراضي":"Land","فيلل":"Villas","عمارات":"Buildings","محلات":"Shops","إداري وعيادات":"Offices & clinics",
+ "شقة":"Apartment","دوبلكس":"Duplex","روف":"Roof","استوديو":"Studio","بنتهاوس":"Penthouse","سكني":"Residential","زراعي":"Agricultural","تجاري":"Commercial","صناعي":"Industrial","مباني":"Building land",
+ "مستقلة":"Standalone","توين هاوس":"Twin house","تاون هاوس":"Town house","شاليه":"Chalet","عمارة كاملة":"Whole building","بيت":"House","نص عمارة":"Half building",
+ "محل":"Shop","مطعم / كافيه":"Restaurant / café","مخزن":"Warehouse","جراج":"Garage","مكتب":"Office","عيادة":"Clinic","مقر شركة":"Company HQ",
+ "لسه مفيش عقارات مميزة":"No featured listings yet","لسه مفيش عقارات.. قريب جدًا":"No listings yet — coming soon",
+ "لسه مفيش حاجة في المفضلة.. دوس ❤️ على أي عقار يعجبك":"Nothing here yet — tap ❤️ on any listing you like",
+ "اتضاف للمفضلة ❤️":"Added to favorites ❤️","اتشال من المفضلة":"Removed from favorites","اتنسخ الرابط ✔":"Link copied ✔",
+ "اكتب اسمك":"Enter your name","اكتب رقم موبايل صح":"Enter a valid mobile number","اتبعت ✔ هنكلّمك قريب":"Sent ✔ We'll call you soon",
+ "الإشعارات اتفعّلت 🔔":"Notifications on 🔔","الإشعارات شغالة ✔":"Notifications are on ✔","التطبيق اتثبت ✔":"App installed ✔",
+ "تمام":"OK"
+};
+const T = s => (LANG === "en" && EN[s]) ? EN[s] : s;
+function i18n(root){
+  const w = document.createTreeWalker(root || document.body, NodeFilter.SHOW_TEXT);
+  let n; while ((n = w.nextNode())){
+    if (n.parentElement && n.parentElement.closest("script,style,svg")) continue;
+    if (n.__ar === undefined) n.__ar = n.nodeValue;
+    const k = n.__ar.trim(); if (!k) continue;
+    n.nodeValue = (LANG === "en" && EN[k]) ? n.__ar.replace(k, EN[k]) : n.__ar;
+  }
+  (root || document).querySelectorAll("[placeholder]").forEach(el => { if (el.__ph === undefined) el.__ph = el.placeholder; el.placeholder = T(el.__ph); });
+}
 
 /* ===== البيانات الافتراضية (أمثلة لحد ما المكتب يضيف عقاراته) ===== */
 const DEFAULT = {
@@ -437,7 +508,7 @@ let D = (() => { try { const s = JSON.parse(ls.get("kayan_data","null")); return
 const saveLocal = () => ls.set("kayan_data", JSON.stringify(D));
 const catOf = id => ((typeof DR !== "undefined" && DR && DR.cats) || D.cats).find(c => c.id === id) || D.cats.find(c => c.id === id) || {ar:"", icon:"i-home", subs:[]};
 const isRent = d => /إيجار/.test(d || "");
-const priceTxt = it => it.price ? `${nf(it.price)} <small>ج.م${it.deal === "إيجار جديد" ? " / شهريًا" : it.deal === "إيجار قديم" ? " مقدّم" : ""}</small>` : `<small>السعر عند التواصل</small>`;
+const priceTxt = it => it.price ? `${nf(it.price)} <small>${LANG === "en" ? "EGP" : "ج.م"}${it.deal === "إيجار جديد" ? (LANG === "en" ? " / month" : " / شهريًا") : it.deal === "إيجار قديم" ? (LANG === "en" ? " key money" : " مقدّم") : ""}</small>` : `<small>${LANG === "en" ? "Price on request" : "السعر عند التواصل"}</small>`;
 const favs = () => { try { return JSON.parse(ls.get("kayan_favs","[]")); } catch(e){ return []; } };
 
 /* ===== شاشة الفتح ===== */
@@ -458,7 +529,7 @@ document.addEventListener("click", e => {
 });
 
 /* ===== النافذة السفلية ===== */
-function openSheet(html, full){ $("#shBody").innerHTML = html; $("#sheet").classList.toggle("full", !!full); $("#sheet").classList.add("show"); $("#shbg").classList.add("show"); $("#sheet").scrollTop = 0; }
+function openSheet(html, full){ $("#shBody").innerHTML = html; i18n($("#shBody")); $("#sheet").classList.toggle("full", !!full); $("#sheet").classList.add("show"); $("#shbg").classList.add("show"); $("#sheet").scrollTop = 0; }
 function closeSheet(){ $("#sheet").classList.remove("show"); $("#shbg").classList.remove("show"); }
 window.closeSheet = closeSheet;
 $("#shbg").onclick = closeSheet; $("#shX").onclick = closeSheet;
@@ -475,17 +546,17 @@ function card(it){
       <div class="pr">${priceTxt(it)}</div>
       <h3>${esc(it.t)}</h3>
       ${it.region ? `<div class="loc"><svg><use href="#i-pin"/></svg>${esc(it.region)}</div>` : ""}
-      <div class="specs">${it.area ? `<span><svg><use href="#i-area"/></svg>${nf(it.area)} م²</span>` : ""}${it.rooms ? `<span><svg><use href="#i-bed"/></svg>${nf(it.rooms)} غرف</span>` : ""}${it.baths ? `<span><svg><use href="#i-bath"/></svg>${nf(it.baths)} حمام</span>` : ""}${it.floor ? `<span><svg><use href="#i-floor"/></svg>${esc(it.floor)}</span>` : ""}</div>
+      <div class="specs">${it.area ? `<span><svg><use href="#i-area"/></svg>${nf(it.area)} ${LANG === "en" ? "m²" : "م²"}</span>` : ""}${it.rooms ? `<span><svg><use href="#i-bed"/></svg>${nf(it.rooms)} ${LANG === "en" ? "rooms" : "غرف"}</span>` : ""}${it.baths ? `<span><svg><use href="#i-bath"/></svg>${nf(it.baths)} ${LANG === "en" ? "baths" : "حمام"}</span>` : ""}${it.floor ? `<span><svg><use href="#i-floor"/></svg>${esc(it.floor)}</span>` : ""}</div>
     </div></article>`;
 }
 const emptyBox = (msg) => `<div class="empty"><svg><use href="#i-search"/></svg><p>${msg}</p></div>`;
 const visible = () => D.items.slice().sort((a,b) => b.ts - a.ts);
 
-/* ===== الرئيسية ===== */
+/* ===== الرئيسية (العرض) ===== */
 function renderHome(){
   $("#hName").textContent = D.info.name;
   $("#hDeals").innerHTML = D.deals.map(d => `<button data-deal="${esc(d)}">${esc(d)}</button>`).join("");
-  $("#hCats").innerHTML = D.cats.map(c => `<button class="cat" data-cat="${c.id}"><svg><use href="#${c.icon}"/></svg><b>${esc(c.ar)}</b><small>${nf(D.items.filter(i => i.cat === c.id).length)} عقار</small></button>`).join("");
+  $("#hCats").innerHTML = D.cats.map(c => `<button class="cat" data-cat="${c.id}"><svg><use href="#${c.icon}"/></svg><b>${esc(c.ar)}</b><small>${nf(D.items.filter(i => i.cat === c.id).length)} ${LANG === "en" ? "listings" : "عقار"}</small></button>`).join("");
   const all = visible(), feat = all.filter(i => i.feat);
   $("#hFeat").innerHTML = feat.length ? feat.slice(0,10).map(card).join("") : `<div class="glass empty" style="flex:1">لسه مفيش عقارات مميزة</div>`;
   $("#hLatest").innerHTML = all.length ? all.slice(0,6).map(card).join("") : emptyBox("لسه مفيش عقارات.. قريب جدًا");
@@ -501,7 +572,7 @@ let F = {...F0};
 function renderList(){
   $("#fCats").innerHTML = `<button class="chip ${!F.cat ? "on" : ""}" data-fc="">الكل</button>` + D.cats.map(c => `<button class="chip ${F.cat === c.id ? "on" : ""}" data-fc="${c.id}">${esc(c.ar)}</button>`).join("");
   const subs = F.cat ? catOf(F.cat).subs : [];
-  $("#fSubs").innerHTML = subs.length ? `<button class="chip ${!F.sub ? "on" : ""}" data-fs="">كل ${esc(catOf(F.cat).ar)}</button>` + subs.map(s => `<button class="chip ${F.sub === s ? "on" : ""}" data-fs="${esc(s)}">${esc(s)}</button>`).join("") : "";
+  $("#fSubs").innerHTML = subs.length ? `<button class="chip ${!F.sub ? "on" : ""}" data-fs="">${LANG === "en" ? "All " + esc(T(catOf(F.cat).ar)) : "كل " + esc(catOf(F.cat).ar)}</button>` + subs.map(s => `<button class="chip ${F.sub === s ? "on" : ""}" data-fs="${esc(s)}">${esc(s)}</button>`).join("") : "";
   $("#fSubs").classList.toggle("hidden", !subs.length);
   $("#fDeal").innerHTML = `<option value="">بيع وإيجار</option>` + D.deals.map(d => `<option ${F.deal === d ? "selected" : ""}>${esc(d)}</option>`).join("");
   $("#fSort").value = F.sort; $("#fQ").value = F.q; $("#fMax").value = F.max;
@@ -509,8 +580,9 @@ function renderList(){
   let r = D.items.filter(i => (!F.cat || i.cat === F.cat) && (!F.sub || i.sub === F.sub) && (!F.deal || i.deal === F.deal) && (!F.max || !i.price || i.price <= +F.max)
     && (!q || [i.t, i.region, i.sub, i.desc, catOf(i.cat).ar, i.deal].join(" ").toLowerCase().includes(q)));
   r.sort({new:(a,b)=>b.ts-a.ts, low:(a,b)=>(a.price||9e15)-(b.price||9e15), high:(a,b)=>(b.price||0)-(a.price||0), area:(a,b)=>(b.area||0)-(a.area||0)}[F.sort]);
-  $("#fCount").textContent = `${nf(r.length)} عقار`;
-  $("#lList").innerHTML = r.length ? r.map(card).join("") : emptyBox("مفيش عقارات بالمواصفات دي دلوقتي.. ابعتلنا طلبك وإحنا ندوّرلك<br><br><button class='btn sm' data-go='req'>اطلب عقار</button>");
+  $("#fCount").textContent = `${nf(r.length)} ${LANG === "en" ? "listings" : "عقار"}`;
+  setTimeout(() => i18n($("#v-list")), 0);
+  $("#lList").innerHTML = r.length ? r.map(card).join("") : emptyBox(LANG === "en" ? "No listings match right now — send us a request and we'll search for you<br><br><button class='btn sm' data-go='req'>Request a property</button>" : "مفيش عقارات بالمواصفات دي دلوقتي.. ابعتلنا طلبك وإحنا ندوّرلك<br><br><button class='btn sm' data-go='req'>اطلب عقار</button>");
 }
 $("#fCats").onclick = e => { const b = e.target.closest("[data-fc]"); if (!b) return; F.cat = b.dataset.fc; F.sub = ""; renderList(); };
 $("#fSubs").onclick = e => { const b = e.target.closest("[data-fs]"); if (!b) return; F.sub = b.dataset.fs; renderList(); };
@@ -523,6 +595,7 @@ $("#fMax").oninput = e => { clearTimeout(fT); fT = setTimeout(() => { F.max = e.
 function renderFavs(){
   const ids = favs(), r = D.items.filter(i => ids.includes(i.id));
   $("#favList").innerHTML = r.length ? r.map(card).join("") : emptyBox("لسه مفيش حاجة في المفضلة.. دوس ❤️ على أي عقار يعجبك");
+  i18n($("#v-favs"));
 }
 document.addEventListener("click", e => {
   const f = e.target.closest("[data-fav]");
@@ -535,16 +608,16 @@ const refOf = it => "K-" + String(it.id).slice(-5).toUpperCase();
 function openItem(id){
   const it = D.items.find(i => i.id === id); if (!it) return;
   const c = catOf(it.cat), imgs = (it.imgs || []);
-  const sp = [[it.area,"i-area","المساحة", it.area ? nf(it.area)+" م²" : ""],[it.rooms,"i-bed","الغرف",nf(it.rooms)],[it.baths,"i-bath","الحمامات",nf(it.baths)],[it.floor,"i-floor","الدور",esc(it.floor)]].filter(x => x[0]);
+  const sp = [[it.area,"i-area","المساحة", it.area ? nf(it.area)+(LANG === "en" ? " m²" : " م²") : ""],[it.rooms,"i-bed","الغرف",nf(it.rooms)],[it.baths,"i-bath","الحمامات",nf(it.baths)],[it.floor,"i-floor","الدور",esc(it.floor)]].filter(x => x[0]);
   openSheet(`
     <div class="gal">${imgs.length ? imgs.map(u => `<div style="background-image:url('${esc(u)}')"></div>`).join("") : `<div class="noimg"><svg><use href="#${c.icon}"/></svg></div>`}</div>
-    <div class="badges" style="position:static;margin-bottom:8px"><span class="bdg ${it.deal === "إيجار قديم" ? "old" : "deal"}">${esc(it.deal)}</span><span class="bdg">${esc(c.ar)}${it.sub ? " · " + esc(it.sub) : ""}</span>${it.status ? `<span class="bdg st">${esc(it.status)}</span>` : ""}</div>
+    <div class="badges" style="position:static;margin-bottom:8px"><span class="bdg ${it.deal === "إيجار قديم" ? "old" : "deal"}">${esc(it.deal)}</span><span class="bdg">${esc(T(c.ar))}${it.sub ? " · " + esc(T(it.sub)) : ""}</span>${it.status ? `<span class="bdg st">${esc(it.status)}</span>` : ""}</div>
     <div class="dpr">${priceTxt(it)}</div>
     <h2 style="margin:4px 0 6px">${esc(it.t)}</h2>
     ${it.region ? `<div class="loc mut" style="display:flex;gap:4px;align-items:center;font-size:14px"><svg class="ic" style="width:16px;height:16px"><use href="#i-pin"/></svg>${esc(it.region)}</div>` : ""}
     ${sp.length ? `<div class="dgrid">${sp.map(s => `<div><svg><use href="#${s[1]}"/></svg><b>${s[3]}</b><small>${s[2]}</small></div>`).join("")}</div>` : ""}
     ${it.desc ? `<p class="ddesc">${esc(it.desc)}</p>` : ""}
-    <p class="ref">كود العقار: ${refOf(it)}</p>
+    <p class="ref">${LANG === "en" ? "Listing code" : "كود العقار"}: ${refOf(it)}</p>
     <div class="dacts">
       <a class="btn wa" target="_blank" rel="noopener" href="https://wa.me/${intl(D.info.wa)}?text=${encodeURIComponent(`السلام عليكم 👋\nأنا مهتم بالعقار ده:\n${it.t}\n${it.deal} — ${it.price ? nf(it.price) + " ج.م" : ""}\nكود: ${refOf(it)}\n${pageURL()}#${it.id}`)}"><svg class="ic"><use href="#i-wa"/></svg>استفسر</a>
       <a class="btn ghost" href="tel:${esc(D.info.phones[0] || "")}"><svg class="ic"><use href="#i-call"/></svg></a>
@@ -577,6 +650,7 @@ function renderReq(){
     <button class="btn wa block" id="rSend" style="margin-top:14px"><svg class="ic"><use href="#i-wa"/></svg>ابعت الطلب</button>`;
   $("#rName").value = ls.get("kayan_name",""); $("#rPhone").value = ls.get("kayan_phone","");
   $("#rSend").onclick = sendReq;
+  i18n($("#reqForm")); i18n($(".tabs2"));
 }
 $(".tabs2").onclick = e => { const b = e.target.closest("[data-rt]"); if (b){ RT = b.dataset.rt; renderReq(); } };
 async function sendReq(){
@@ -608,7 +682,24 @@ function renderContact(){
   $("#shareApp").onclick = async () => { const d = {title: i.name, url: pageURL()}; if (navigator.share){ try { await navigator.share(d); } catch(e){} } else { try { await navigator.clipboard.writeText(d.url); toast("اتنسخ الرابط ✔"); } catch(e){} } };
 }
 
-function renderAll(){ renderHome(); renderReq(); renderContact(); if (VIEW === "list") renderList(); if (VIEW === "favs") renderFavs(); }
+function renderGreet(){
+  const h = new Date().getHours(), morning = h >= 5 && h < 12;
+  $("#greet").textContent = LANG === "en" ? (morning ? "☀️ Good morning, welcome to Kayan" : "🌙 Good evening, welcome to Kayan") : (morning ? "☀️ صباح الخير.. نوّرت كيان" : "🌙 مساء الخير.. نوّرت كيان");
+}
+function applyLang(){
+  document.documentElement.lang = LANG; document.documentElement.dir = LANG === "en" ? "ltr" : "rtl";
+  $("#langBtn").textContent = LANG === "en" ? "ع" : "EN";
+}
+function renderAll(){ applyLang(); renderHome(); renderReq(); renderContact(); renderGreet(); if (VIEW === "list") renderList(); if (VIEW === "favs") renderFavs(); i18n(); }
+$("#langBtn").onclick = () => { LANG = LANG === "en" ? "ar" : "en"; ls.set("kayan_lang", LANG); renderAll(); };
+let THEME = ls.get("kayan_theme", "dark");
+function applyTheme(){
+  document.body.classList.toggle("light", THEME === "light");
+  $("#themeBtn use").setAttribute("href", THEME === "light" ? "#i-moon" : "#i-sun");
+  document.querySelector('meta[name=theme-color]').content = THEME === "light" ? "#eaf4fa" : "#05080f";
+}
+$("#themeBtn").onclick = () => { THEME = THEME === "light" ? "dark" : "light"; ls.set("kayan_theme", THEME); applyTheme(); };
+applyTheme();
 
 /* ===== تحميل البيانات من برنامج جوجل ===== */
 async function loadRemote(){
