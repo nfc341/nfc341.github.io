@@ -3131,6 +3131,76 @@ function loyaltyCard(){
   }
   return `<div class="offer glass"><h3>${t("loyaltyT")}</h3><p>${esc(loyText())}</p><div class="stamps">${stamps}</div>${foot}</div>`;
 }
+/* ===== عدّاد الولاء على موبايل أحمد (أول الرئيسية) =====
+   أحمد يكتب أول كام رقم أو الاسم ← يظهر الزبون بعدد حلاقاته ← الكارت ينوّر قدام الزبون ← «سجّل حلاقة»
+   الأسامي متخزنة على موبايل أحمد بس (aa_lyCust)، والعدّ الحقيقي من برنامج جوجل */
+const isAhmed = () => ls.get("aa_admin","") === "1" && !!ADMIN_PASS && hasAPI();
+async function loyStamp(p, op){
+  if (op !== "add") return api(op === "check" ? "card" : "stamp", {pass: ADMIN_PASS, phone: p, op});
+  const c = await api("card", {phone: p});
+  const n = c.ok ? (c.n || 0) : (c.error === "unknown" ? 0 : -1);
+  if (n < 0) return c;
+  if (n >= LOY_N - 1){
+    for (let k = 0; k < n; k++){ const u = await api("stamp", {pass: ADMIN_PASS, phone: p, op: "undo"}); if (!u.ok) return u; }
+    return {ok: true, free: true, n: 0};
+  }
+  return api("stamp", {pass: ADMIN_PASS, phone: p, op: "add"});
+}
+function lyCustSetN(p, n){ const c = lyCustGet(); if (c[p]){ c[p].n = n; c[p].t = Date.now(); ls.set("aa_lyCust", JSON.stringify(c)); } }
+function ahmedLoy(box){
+  box.dataset.on = "1";
+  let sel = "", busy = false;
+  box.innerHTML = `<div class="offer glass ahl">
+    <h3>✂️ عدّاد الولاء</h3>
+    <input class="inp" id="ahQ" placeholder="اكتب أول أرقام الزبون أو اسمه" autocomplete="off">
+    <div class="ly-cust" id="ahList"></div>
+    <div id="ahCard"></div></div>`;
+  const q = $("#ahQ"), list = $("#ahList"), card = $("#ahCard");
+  const stamps = (n, ready) => `<div class="stamps">${Array.from({length:LOY_N},(_,i)=>{ const last = i === LOY_N - 1;
+    return `<span class="${last ? "free" + (ready ? " ready" : "") : (i < n ? "on" : "")}"><svg><use href="#${last?"i-gift":"i-cut"}"/></svg></span>`; }).join("")}</div>`;
+  const drawList = () => {
+    const raw = q.value.trim(), d = normPhone(raw), c = lyCustGet();
+    if (!raw){ list.innerHTML = ""; return; }
+    const m = Object.keys(c).map(p => Object.assign({p}, c[p]))
+      .filter(x => (d && x.p.includes(d)) || (x.name && x.name.includes(raw))).sort((a,b) => b.t - a.t).slice(0, 8);
+    list.innerHTML = m.map(x => `<button data-ahp="${x.p}" class="${x.p === sel ? "on" : ""}">${esc(x.name || "من غير اسم")}${x.n != null ? ` · <b style="color:var(--ac)">${nf(x.n)}</b>` : ""}<small>${x.p}</small></button>`).join("");
+    if (!m.length && okPhone(d)){ if (sel !== d) pick(d); }
+    else if (!m.length) card.innerHTML = `<p class="mut" style="font-size:12.5px;margin-top:8px">${/\d/.test(raw) ? "كمّل الرقم (١١ رقم).. لو زبون جديد هتكتب اسمه" : "مفيش زبون بالاسم ده"}</p>`;
+  };
+  const draw = (p, r, free) => {
+    const who = lyCustGet()[p], n = r ? (r.n || 0) : (who && who.n != null ? who.n : 0), ready = n >= LOY_N - 1;
+    const isNew = !who || !who.name;
+    card.innerHTML = `<div style="text-align:center;margin-top:10px">
+      ${free ? `<div class="loy-big">🎁</div><b style="color:var(--ac);font-size:20px">الحلاقة دي مجانًا</b><br><span class="mut">الكارت رجع من الأول</span>`
+        : `<b style="font-size:20px">${esc(isNew ? "زبون جديد" : who.name)}</b><br><span class="mut" dir="ltr">${p}</span>
+           ${stamps(n, ready)}
+           <div class="loy-st">${ready ? `<b>🎉 الحلاقة دي مجانًا</b>` : `حلق <b>${nf(n)}</b> مرات.. فاضله <b>${nf(LOY_N - 1 - n)}</b> وياخد السادسة مجانًا`}</div>`}
+      ${isNew && !free ? `<input class="inp" id="ahName" placeholder="اسم الزبون" style="margin-top:10px">` : ""}
+      <div class="two" style="margin-top:10px"><button class="btn block" id="ahAdd">${ready && !free ? "🎁 خد المجانية" : "✂️ سجّل حلاقة"}</button><button class="btn ghost block" id="ahUndo">↩︎ شيل آخر واحدة</button></div></div>`;
+    $("#ahAdd").onclick = () => act("add");
+    $("#ahUndo").onclick = () => { if (confirm("هتشيل آخر حلاقة من كارت " + ((who && who.name) || p) + ". متأكد؟")) act("undo"); };
+  };
+  const pick = async p => {
+    sel = p; draw(p, null); drawList();
+    try { const r = await api("card", {phone: p}); if (r.ok && sel === p){ lyCustSetN(p, r.n || 0); draw(p, r); drawList(); } } catch(e){}
+  };
+  const act = async op => {
+    if (busy || !sel) return;
+    const p = sel, nmEl = $("#ahName"), nm = nmEl ? nmEl.value.trim() : "";
+    if (op === "add" && nmEl && !nm){ toast("اكتب اسم الزبون الأول"); return nmEl.focus(); }
+    busy = true; $("#ahAdd").disabled = $("#ahUndo").disabled = true;
+    try {
+      const r = await loyStamp(p, op);
+      if (r.ok){
+        if (nm || lyCustGet()[p]) lyCustSave(p, nm); lyCustSetN(p, r.n || 0);
+        draw(p, r, !!r.free); drawList(); toast(r.free ? "مجانًا 🎁" : op === "add" ? "اتسجلت ✔" : "اتشالت ✔");
+      } else toast(r.error === "auth" ? "ادخل لوحة التحكم تاني" : "حصلت مشكلة");
+    } catch(e){ toast("مفيش اتصال بالإنترنت"); }
+    busy = false; const a = $("#ahAdd"), u = $("#ahUndo"); if (a) a.disabled = false; if (u) u.disabled = false;
+  };
+  list.onclick = e => { const b = e.target.closest("[data-ahp]"); if (b){ q.value = lyCustGet()[b.dataset.ahp]?.name || b.dataset.ahp; pick(b.dataset.ahp); } };
+  q.oninput = () => { sel = ""; card.innerHTML = ""; drawList(); };
+}
 let loyLast = 0;
 function loyRefresh(){ if (LOY.phone && !LOY.busy && Date.now() - loyLast > 4000){ LOY.err = false; loyFetch(); } }
 document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") loyRefresh(); });
@@ -3158,8 +3228,8 @@ function referCard(){
     <div style="display:flex;gap:8px;margin-top:12px"><input class="inp" id="refName" placeholder="${t("yourName")}" value="${esc(saved)}"><button class="btn" id="refBtn" style="white-space:nowrap"><svg class="ic"><use href="#i-wa"/></svg>${t("makeCode")}</button></div></div>`;
 }
 function renderOffers(){
-  const hl = $("#homeLoy"); if (hl) hl.innerHTML = loyaltyCard();
-  if (LOY.phone && LOY.n === null && !LOY.busy && !LOY.err) loyFetch();
+  const hl = $("#homeLoy"); if (hl){ if (isAhmed()){ if (!hl.dataset.on) ahmedLoy(hl); } else hl.innerHTML = ""; }
+  if (unlocked() && LOY.phone && LOY.n === null && !LOY.busy && !LOY.err) loyFetch();
   const active = D.offers.filter(o => o.active && (!o.ends || timeLeft(o.ends)));
   const list = active.map(offerCard).join("") + loyaltyCard() + referCard();
   $("#offDot").classList.toggle("hidden", unlocked());
@@ -3310,14 +3380,14 @@ function askPass(){
     const pass = $("#admPass").value;
     if (!hasAPI()){ if (pass === D.admin.pass){ ADMIN_PASS = pass; openAdmin("info"); } else toast("كلمة السر غلط"); return; }
     const b = $("#admGo"); b.disabled = true; b.textContent = "لحظة...";
-    try { const r = await api("login", {pass}); if (r.ok){ ADMIN_PASS = pass; try { localStorage.setItem("aa_admin","1"); } catch(e){} openAdmin("stats"); } else toast(r.error === "locked" ? "محاولات كتير.. استنى ١٠ دقايق" : "كلمة السر غلط"); }
+    try { const r = await api("login", {pass}); if (r.ok){ ADMIN_PASS = pass; try { localStorage.setItem("aa_admin","1"); localStorage.setItem("aa_ap", pass); } catch(e){} renderOffers(); openAdmin("stats"); } else toast(r.error === "locked" ? "محاولات كتير.. استنى ١٠ دقايق" : "كلمة السر غلط"); }
     catch(e){ toast("مفيش اتصال بالإنترنت"); }
     b.disabled = false; b.textContent = "دخول";
   };
   $("#admGo").onclick = go2; $("#admPass").onkeydown = e => { if (e.key === "Enter") go2(); };
   setTimeout(()=>$("#admPass").focus(), 350);
 }
-let DRAFT = null, ADMIN_PASS = "";
+let DRAFT = null, ADMIN_PASS = ls.get("aa_ap","");
 const setPath = (o, p, v) => { const k = p.split("."); let x = o; for (let i=0;i<k.length-1;i++) x = x[k[i]]; x[k[k.length-1]] = v; };
 const fld = (label, path, val, type="text", extra="") => `<div><label>${label}</label><input class="inp" data-k="${path}" type="${type}" value="${esc(val)}" ${extra}></div>`;
 const uid = p => p + Date.now().toString(36) + Math.floor(Math.random()*99);
@@ -3436,7 +3506,7 @@ function openAdmin(sec){
   const sp = $("#setPass"); if (sp) sp.onclick = async () => {
     const np = $("#newPass").value.trim(); if (np.length < 4) return toast("كلمة السر لازم ٤ حروف على الأقل");
     sp.disabled = true;
-    try { const r = await api("setpass", {pass: ADMIN_PASS, newpass: np}); if (r.ok){ ADMIN_PASS = np; toast("اتغيرت كلمة السر ✔"); $("#newPass").value = ""; } else toast("حصلت مشكلة"); } catch(e){ toast("مفيش اتصال بالإنترنت"); }
+    try { const r = await api("setpass", {pass: ADMIN_PASS, newpass: np}); if (r.ok){ ADMIN_PASS = np; ls.set("aa_ap", np); toast("اتغيرت كلمة السر ✔"); $("#newPass").value = ""; } else toast("حصلت مشكلة"); } catch(e){ toast("مفيش اتصال بالإنترنت"); }
     sp.disabled = false;
   };
   if (sec === "stats") loadStats();
@@ -3555,7 +3625,7 @@ document.addEventListener("click", e => {
 function lyCustGet(){ try { return JSON.parse(ls.get("aa_lyCust","{}")) || {}; } catch(e){ return {}; } }
 function lyCustSave(p, name){
   const c = lyCustGet(), old = c[p] || {};
-  c[p] = { name: (name || old.name || "").trim(), t: Date.now() };
+  c[p] = { name: (name || old.name || "").trim(), t: Date.now(), n: old.n };
   ls.set("aa_lyCust", JSON.stringify(c));
 }
 function bindLoyAdmin(){
@@ -3594,20 +3664,9 @@ function bindLoyAdmin(){
     if (op === "add" && !(known && known.name) && !nm){ toast("اكتب اسم الزبون الأول"); return $("#lyName").focus(); }
     ls.set("aa_lyLast", p); btn.disabled = true; out.textContent = "لحظة...";
     try {
-      let r;
-      if (op !== "add") r = await api(op === "check" ? "card" : "stamp", {pass: ADMIN_PASS, phone: p, op});
-      else {
-        // العدّ على السيرفر: لو الزبون كمّل ٥ حلاقات، الحلاقة دي مجانًا والكارت يرجع صفر (بنشيل الحلاقات واحدة واحدة)
-        const c = await api("card", {phone: p});
-        const n = c.ok ? (c.n || 0) : (c.error === "unknown" ? 0 : -1);
-        if (n < 0) r = c;
-        else if (n >= LOY_N - 1){
-          for (let k = 0; k < n; k++){ const u = await api("stamp", {pass: ADMIN_PASS, phone: p, op: "undo"}); if (!u.ok){ r = u; break; } }
-          if (!r) r = {ok: true, free: true, n: 0};
-        } else r = await api("stamp", {pass: ADMIN_PASS, phone: p, op: "add"});
-      }
+      let r = await loyStamp(p, op);
       if (r.ok){
-        if (op === "add" || known || nm) lyCustSave(p, nm);
+        if (op === "add" || known || nm) lyCustSave(p, nm); lyCustSetN(p, r.n || 0);
         const who = (lyCustGet()[p] || {}).name;
         show(r); if (who) out.insertAdjacentHTML("afterbegin", `<b style="font-size:16px">${esc(who)}</b><br>`);
         if (op === "add") toast(r.free ? "مجانًا 🎁" : "اتسجلت ✔"); syncName();
