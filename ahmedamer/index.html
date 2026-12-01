@@ -215,6 +215,11 @@ html[dir=rtl] .team-t:after{background:linear-gradient(270deg,var(--line),transp
 .loy-st b{color:var(--ac)}
 .loy-row{display:flex;gap:8px;margin-top:12px}
 .loy-ch{background:none;border:0;color:var(--mut);font-size:12px;text-decoration:underline;cursor:pointer;padding:0;margin-inline-start:6px}
+.ly-name{margin-top:8px}
+.ly-cust{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 2px;max-height:190px;overflow:auto}
+.ly-cust button{border:1px solid var(--line);background:rgba(255,255,255,.04);color:inherit;border-radius:99px;padding:7px 12px;font:inherit;font-size:13px;cursor:pointer;text-align:start;line-height:1.4}
+.ly-cust button small{display:block;color:var(--mut);font-size:11px;direction:ltr;text-align:end}
+.ly-cust button.on{border-color:var(--ac);background:rgba(212,175,55,.15)}
 .loy-big{font-size:42px;font-weight:800;color:var(--ac);text-align:center;margin:6px 0}
 .inp{width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.35);color:var(--tx);font-size:14.5px;outline:none}
 .inp:focus{border-color:var(--ac)}
@@ -315,6 +320,7 @@ nav .dot{position:absolute;top:3px;inset-inline-end:10px;width:8px;height:8px;bo
     </div>
     <div class="near glass hidden" id="near"></div>
     <div class="status" id="status"></div>
+    <div id="homeLoy"></div>
     <div class="quick">
       <a class="q glass" id="qCall"><svg class="ic"><use href="#i-call"/></svg><span data-t="call"></span></a>
       <a class="q glass" id="qWa" target="_blank" rel="noopener"><svg class="ic"><use href="#i-wa"/></svg><span data-t="whatsapp"></span></a>
@@ -2924,6 +2930,7 @@ function go(tab){
   $$("nav button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
   window.scrollTo({top:0, behavior:"smooth"});
   if (tab === "loc") loadMap();
+  if (tab === "home" || tab === "offers") loyRefresh();
 }
 $$("nav button").forEach(b => b.addEventListener("click", () => go(b.dataset.tab)));
 document.addEventListener("click", e => { const g = e.target.closest("[data-go]"); if (g) go(g.dataset.go); });
@@ -3124,11 +3131,15 @@ function loyaltyCard(){
   }
   return `<div class="offer glass"><h3>${t("loyaltyT")}</h3><p>${esc(loyText())}</p><div class="stamps">${stamps}</div>${foot}</div>`;
 }
+let loyLast = 0;
+function loyRefresh(){ if (LOY.phone && !LOY.busy && Date.now() - loyLast > 4000){ LOY.err = false; loyFetch(); } }
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") loyRefresh(); });
+window.addEventListener("pageshow", e => { if (e.persisted) loyRefresh(); });
 async function loyFetch(){
   if (!LOY.phone || !hasAPI() || LOY.busy) return;
-  LOY.busy = true; LOY.err = false; renderOffers();
+  LOY.busy = true; LOY.err = false; loyLast = Date.now(); if (LOY.n === null) renderOffers();
   try { const r = await api("card", {phone: LOY.phone}); if (r.ok) LOY.n = r.n || 0; else if (r.error === "unknown") LOY.n = 0; }
-  catch(e){ LOY.err = true; toast(t("loyNet")); }
+  catch(e){ LOY.err = true; if (LOY.n === null) toast(t("loyNet")); }
   LOY.busy = false; renderOffers();
 }
 document.addEventListener("click", e => {
@@ -3147,14 +3158,15 @@ function referCard(){
     <div style="display:flex;gap:8px;margin-top:12px"><input class="inp" id="refName" placeholder="${t("yourName")}" value="${esc(saved)}"><button class="btn" id="refBtn" style="white-space:nowrap"><svg class="ic"><use href="#i-wa"/></svg>${t("makeCode")}</button></div></div>`;
 }
 function renderOffers(){
+  const hl = $("#homeLoy"); if (hl) hl.innerHTML = loyaltyCard();
+  if (LOY.phone && LOY.n === null && !LOY.busy && !LOY.err) loyFetch();
   const active = D.offers.filter(o => o.active && (!o.ends || timeLeft(o.ends)));
   const list = active.map(offerCard).join("") + loyaltyCard() + referCard();
   $("#offDot").classList.toggle("hidden", unlocked());
   if (unlocked()){
     $("#offersBox").innerHTML = `<div class="sec-t"><span>${t("offers")} 🎁</span></div>` + list;
-    $("#homeOffer").innerHTML = active[0] ? offerCard(active[0]) : loyaltyCard();
+    $("#homeOffer").innerHTML = active[0] ? offerCard(active[0]) : referCard();
     const rb = $("#refBtn"); if (rb) rb.onclick = makeRef;
-    if (LOY.phone && LOY.n === null && !LOY.busy && !LOY.err) loyFetch();
   } else {
     $("#offersBox").innerHTML = `<div class="glass lock-big"><svg class="ic"><use href="#i-lock"/></svg><h3>${t("lockBigT")}</h3><p>${t("lockBigP")}</p><button class="btn block" data-enable><svg class="ic"><use href="#i-bell"/></svg>${t("enableNow")}</button></div><div class="blur-preview">${active.slice(0,2).map(offerCard).join("")}</div>`;
     $("#homeOffer").innerHTML = `<div class="glass lockcard"><svg class="ic"><use href="#i-lock"/></svg><div><b>${t("lockedT")}</b><small>${t("lockedS")}</small></div><button class="btn" data-enable><svg class="ic"><use href="#i-bell"/></svg>${t("enable")}</button></div>`;
@@ -3366,8 +3378,12 @@ function openAdmin(sec){
   }
   if (sec === "loyalty"){
     body = `<div class="adm-item glass">
-      <label>رقم موبايل الزبون</label>
+      <label>زباينك (دوس على الاسم)</label>
+      <input class="inp" id="lyFind" placeholder="🔎 ابحث بالاسم أو الرقم">
+      <div class="ly-cust" id="lyCust"></div>
+      <label style="margin-top:10px">رقم موبايل الزبون</label>
       <input class="inp" id="lyPhone" type="tel" inputmode="numeric" dir="ltr" placeholder="01xxxxxxxxx" value="${esc(ls.get("aa_lyLast",""))}">
+      <input class="inp ly-name" id="lyName" placeholder="اسم الزبون (أول مرة بس)">
       <div class="two"><button class="btn block" id="lyAdd">✂️ سجّل حلاقة</button><button class="btn ghost block" id="lyChk">شوف كارته</button></div>
       <div id="lyOut" class="mut" style="text-align:center;padding:10px 0;line-height:1.9"></div>
       <button class="btn ghost block" id="lyUndo" style="font-size:13px">↩︎ شيل آخر حلاقة (لو سجلتها غلط)</button>
@@ -3536,8 +3552,34 @@ document.addEventListener("click", e => {
 }, true);
 
 /* ===== لوحة كارت الولاء ===== */
+function lyCustGet(){ try { return JSON.parse(ls.get("aa_lyCust","{}")) || {}; } catch(e){ return {}; } }
+function lyCustSave(p, name){
+  const c = lyCustGet(), old = c[p] || {};
+  c[p] = { name: (name || old.name || "").trim(), t: Date.now() };
+  ls.set("aa_lyCust", JSON.stringify(c));
+}
 function bindLoyAdmin(){
   const out = $("#lyOut");
+  const drawCust = () => {
+    const q = normPhone($("#lyFind").value) || "", qn = $("#lyFind").value.trim();
+    const cur = normPhone($("#lyPhone").value), c = lyCustGet();
+    const list = Object.keys(c).map(p => Object.assign({p}, c[p]))
+      .filter(x => !qn || (x.name && x.name.includes(qn)) || (q && x.p.includes(q)))
+      .sort((a,b) => b.t - a.t).slice(0, 60);
+    $("#lyCust").innerHTML = list.length ? list.map(x => `<button data-lyp="${x.p}" class="${x.p === cur ? "on" : ""}">${esc(x.name || "من غير اسم")}<small>${x.p}</small></button>`).join("")
+      : `<span class="mut" style="font-size:12px">${Object.keys(c).length ? "مفيش زبون بالاسم ده" : "أول ما تسجّل حلاقة لزبون، اسمه هيتحفظ هنا"}</span>`;
+  };
+  const syncName = () => {
+    const p = normPhone($("#lyPhone").value), c = lyCustGet()[p];
+    const nm = $("#lyName");
+    if (okPhone(p) && c && c.name){ nm.value = c.name; nm.classList.add("hidden"); }
+    else { if (nm.classList.contains("hidden")) nm.value = ""; nm.classList.remove("hidden"); }
+    drawCust();
+  };
+  $("#lyCust").onclick = e => { const b = e.target.closest("[data-lyp]"); if (!b) return; $("#lyPhone").value = b.dataset.lyp; syncName(); $("#lyChk").click(); };
+  $("#lyFind").oninput = drawCust;
+  $("#lyPhone").addEventListener("input", syncName);
+  syncName();
   const show = r => {
     if (r.free){ out.innerHTML = `<div class="loy-big">🎁</div><b style="color:var(--ac);font-size:18px">الحلاقة دي مجانًا</b><br>الكارت رجع من الأول`; return; }
     const n = r.n || 0;
@@ -3548,6 +3590,8 @@ function bindLoyAdmin(){
     if (!okPhone(p)) return toast("اكتب رقم صح (١١ رقم)");
     if (!hasAPI()) return toast("محتاج الربط ببرنامج جوجل");
     if (op === "undo" && !confirm("هتشيل آخر حلاقة من كارت " + p + ". متأكد؟")) return;
+    const nm = $("#lyName").value.trim(), known = lyCustGet()[p];
+    if (op === "add" && !(known && known.name) && !nm){ toast("اكتب اسم الزبون الأول"); return $("#lyName").focus(); }
     ls.set("aa_lyLast", p); btn.disabled = true; out.textContent = "لحظة...";
     try {
       let r;
@@ -3562,7 +3606,12 @@ function bindLoyAdmin(){
           if (!r) r = {ok: true, free: true, n: 0};
         } else r = await api("stamp", {pass: ADMIN_PASS, phone: p, op: "add"});
       }
-      if (r.ok){ show(r); if (op === "add") toast(r.free ? "مجانًا 🎁" : "اتسجلت ✔"); }
+      if (r.ok){
+        if (op === "add" || known || nm) lyCustSave(p, nm);
+        const who = (lyCustGet()[p] || {}).name;
+        show(r); if (who) out.insertAdjacentHTML("afterbegin", `<b style="font-size:16px">${esc(who)}</b><br>`);
+        if (op === "add") toast(r.free ? "مجانًا 🎁" : "اتسجلت ✔"); syncName();
+      }
       else out.textContent = r.error === "unknown" ? "حدّث كود برنامج جوجل الأول" : r.error === "auth" ? "ادخل لوحة التحكم تاني" : "حصلت مشكلة";
     } catch(e){ out.textContent = "مفيش اتصال بالإنترنت"; }
     btn.disabled = false;
