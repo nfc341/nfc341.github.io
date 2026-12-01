@@ -202,7 +202,7 @@ html[dir=rtl] .team-t:after{background:linear-gradient(270deg,var(--line),transp
 .timer{font:700 13px var(--en);color:#ff6b6b;direction:ltr;display:flex;align-items:center;gap:5px}
 .timer .ic{width:15px;height:15px}
 .tag{display:inline-block;font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;background:var(--gold);color:var(--onac);margin-bottom:8px}
-.stamps{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:12px 0 4px}
+.stamps{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin:12px 0 4px}
 .stamps span{aspect-ratio:1;border-radius:50%;border:1.5px dashed var(--line);display:grid;place-items:center}
 .stamps span svg{width:55%;height:55%;color:var(--ac);opacity:.45}
 .stamps span.free{border:1.5px solid var(--ac);background:rgba(212,175,55,.12)}
@@ -2752,8 +2752,8 @@ const DEFAULTS = {
     lat: "", lng: "",
     address_ar: "",
     address_en: "",
-    loyalty_ar: "كل ١٠ حلاقات.. العاشرة مجانًا 🎁",
-    loyalty_en: "Every 10 cuts.. the 10th is free 🎁",
+    loyalty_ar: "كل ٦ حلاقات.. السادسة مجانًا 🎁",
+    loyalty_en: "Every 6 cuts.. the 6th is free 🎁",
     hours: [
       {open:"13:00", close:"03:00", off:false},
       {open:"13:00", close:"03:00", off:false},
@@ -2873,7 +2873,7 @@ const T = {
   loyaltyT:{ar:"كارت الولاء",en:"Loyalty Card"},
   loyPh:{ar:"رقم موبايلك",en:"Your phone number"}, loyShow:{ar:"اعرض كارتي",en:"Show my card"},
   loyBad:{ar:"اكتب رقم موبايل صح (١١ رقم)",en:"Enter a valid 11-digit number"}, loyWait:{ar:"لحظة..",en:"Loading.."},
-  loyLeft:{ar:"فاضلك",en:"Left"}, loyCuts:{ar:"حلاقات وتاخد العاشرة مجانًا",en:"cuts until your free one"},
+  loyLeft:{ar:"فاضلك",en:"Left"}, loyCuts:{ar:"حلاقات وتاخد السادسة مجانًا",en:"cuts until your free one"},
   loyReady:{ar:"🎉 حلاقتك الجاية مجانًا.. قول لأحمد",en:"🎉 Your next cut is free!"},
   loyChange:{ar:"غيّر الرقم",en:"Change"}, loyNet:{ar:"مفيش اتصال.. جرّب تاني",en:"No connection, try again"}, referT:{ar:"هات صاحبك",en:"Bring a Friend"},
   referP:{ar:"اكتب اسمك وابعت الكود لصاحبك. لما ييجي بيه، الاتنين ياخدوا خصم ١٥٪.",en:"Enter your name and send the code to a friend. When they come, you both get 15% off."},
@@ -3096,14 +3096,14 @@ function offerCard(o){
     <div class="foot">${o.code ? `<span class="code" data-copy="${esc(o.code)}" title="${t("showCode")}">${esc(o.code)}</span>` : "<span></span>"}
     ${o.ends ? `<span class="timer" data-ends="${o.ends}"><svg class="ic"><use href="#i-clock"/></svg>${tl}</span>` : ""}</div></div>`;
 }
-/* ===== كارت الولاء: ٩ حلاقات بفلوس والعاشرة مجانًا (العدّ عند أحمد برقم الموبايل) ===== */
-const LOY_N = 10;
+/* ===== كارت الولاء: ٥ حلاقات بفلوس والسادسة مجانًا (العدّ عند أحمد برقم الموبايل) ===== */
+const LOY_N = 6;
 let LOY = { phone: ls.get("aa_phone",""), n: null, busy: false };
 const normPhone = v => String(v||"").replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d)).replace(/\D/g,"").replace(/^0020|^20(?=1)/,"0");
 const okPhone = p => /^01[0125]\d{8}$/.test(p);
 function loyText(){
   const v = L(D.info,"loyalty_") || "";
-  if (/الحادية|11th/.test(v)) return LANG==="ar" ? "كل ١٠ حلاقات.. العاشرة مجانًا 🎁" : "Every 10 cuts.. the 10th is free 🎁";
+  if (!v || /العاشرة|الحادية|١٠|١١|10th|11th/.test(v)) return LANG==="ar" ? "كل ٦ حلاقات.. السادسة مجانًا 🎁" : "Every 6 cuts.. the 6th is free 🎁";
   return v;
 }
 function loyaltyCard(){
@@ -3371,7 +3371,7 @@ function openAdmin(sec){
       <div class="two"><button class="btn block" id="lyAdd">✂️ سجّل حلاقة</button><button class="btn ghost block" id="lyChk">شوف كارته</button></div>
       <div id="lyOut" class="mut" style="text-align:center;padding:10px 0;line-height:1.9"></div>
       <button class="btn ghost block" id="lyUndo" style="font-size:13px">↩︎ شيل آخر حلاقة (لو سجلتها غلط)</button>
-      <p class="mut" style="font-size:12px;line-height:1.8">كل ما الزبون يحلق، اكتب رقمه ودوس «سجّل حلاقة». بعد ٩ حلاقات، المرة العاشرة هتطلعلك «الحلاقة دي مجانًا» والكارت يبدأ من الأول لوحده.</p></div>`;
+      <p class="mut" style="font-size:12px;line-height:1.8">كل ما الزبون يحلق، اكتب رقمه ودوس «سجّل حلاقة». بعد ٥ حلاقات، المرة السادسة هتطلعلك «الحلاقة دي مجانًا» والكارت يبدأ من الأول لوحده.</p></div>`;
   }
   if (sec === "stats"){
     body = `<div id="stBox" class="mut" style="text-align:center;padding:30px 0">لحظة.. بجيب الأرقام</div>`;
@@ -3541,7 +3541,7 @@ function bindLoyAdmin(){
   const show = r => {
     if (r.free){ out.innerHTML = `<div class="loy-big">🎁</div><b style="color:var(--ac);font-size:18px">الحلاقة دي مجانًا</b><br>الكارت رجع من الأول`; return; }
     const n = r.n || 0;
-    out.innerHTML = `<div class="loy-big">${nf(n)} / ${nf(LOY_N - 1)}</div>` + (n >= LOY_N - 1 ? `<b style="color:var(--ac)">الحلاقة الجاية مجانًا 🎉</b>` : `فاضله ${nf(LOY_N - 1 - n)} وياخد العاشرة مجانًا`);
+    out.innerHTML = `<div class="loy-big">${nf(n)} / ${nf(LOY_N - 1)}</div>` + (n >= LOY_N - 1 ? `<b style="color:var(--ac)">الحلاقة الجاية مجانًا 🎉</b>` : `فاضله ${nf(LOY_N - 1 - n)} وياخد السادسة مجانًا`);
   };
   const run = async (op, btn) => {
     const p = normPhone($("#lyPhone").value);
@@ -3550,7 +3550,18 @@ function bindLoyAdmin(){
     if (op === "undo" && !confirm("هتشيل آخر حلاقة من كارت " + p + ". متأكد؟")) return;
     ls.set("aa_lyLast", p); btn.disabled = true; out.textContent = "لحظة...";
     try {
-      const r = await api(op === "check" ? "card" : "stamp", {pass: ADMIN_PASS, phone: p, op});
+      let r;
+      if (op !== "add") r = await api(op === "check" ? "card" : "stamp", {pass: ADMIN_PASS, phone: p, op});
+      else {
+        // العدّ على السيرفر: لو الزبون كمّل ٥ حلاقات، الحلاقة دي مجانًا والكارت يرجع صفر (بنشيل الحلاقات واحدة واحدة)
+        const c = await api("card", {phone: p});
+        const n = c.ok ? (c.n || 0) : (c.error === "unknown" ? 0 : -1);
+        if (n < 0) r = c;
+        else if (n >= LOY_N - 1){
+          for (let k = 0; k < n; k++){ const u = await api("stamp", {pass: ADMIN_PASS, phone: p, op: "undo"}); if (!u.ok){ r = u; break; } }
+          if (!r) r = {ok: true, free: true, n: 0};
+        } else r = await api("stamp", {pass: ADMIN_PASS, phone: p, op: "add"});
+      }
       if (r.ok){ show(r); if (op === "add") toast(r.free ? "مجانًا 🎁" : "اتسجلت ✔"); }
       else out.textContent = r.error === "unknown" ? "حدّث كود برنامج جوجل الأول" : r.error === "auth" ? "ادخل لوحة التحكم تاني" : "حصلت مشكلة";
     } catch(e){ out.textContent = "مفيش اتصال بالإنترنت"; }
