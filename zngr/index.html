@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>عبدالرحمن طارق | مستشار مبيعات عقارية</title>
+<title>Abdelrahman Tarek | Real Estate | مستشار مبيعات عقارية</title>
 <meta name="description" content="عبدالرحمن طارق — مستشار مبيعات عقارية. كلّمني على واتساب وأنا ألاقيلك وحدتك.">
 <meta name="theme-color" content="#0b0b0f">
-<meta property="og:title" content="عبدالرحمن طارق | مستشار مبيعات عقارية">
+<meta property="og:title" content="Abdelrahman Tarek | مستشار مبيعات عقارية">
 <meta property="og:description" content="شقق وفيلات ووحدات تجارية — كلّمني على واتساب">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -102,17 +102,40 @@ body.edit .dz{display:block}
 .dz .send{width:100%;margin-top:18px;padding:15px;border-radius:14px;border:0;background:#25d366;color:#06240f;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px}
 .dz .reset{width:100%;margin-top:8px;padding:12px;border-radius:14px;border:1px solid #333;background:transparent;color:#bbb;font-size:14px}
 .dz .note{font-size:12px;color:#888;line-height:1.8;margin-top:10px;text-align:center}
+/* ===== مقدمة الاسم ===== */
+#intro{position:fixed;inset:0;z-index:999;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,#1d1a0f 0%,#0b0b0f 65%);transition:opacity .8s ease,visibility .8s;cursor:pointer}
+#intro.out{opacity:0;visibility:hidden;pointer-events:none}
+#intro .t{direction:ltr;font-family:'Cairo',system-ui,sans-serif;font-weight:800;font-size:clamp(26px,9vw,40px);color:#d4af37;letter-spacing:.5px;white-space:nowrap;text-shadow:0 0 28px rgba(212,175,55,.45)}
+#intro .t i{display:inline-block;width:3px;height:1em;background:#d4af37;margin-left:4px;vertical-align:-.12em;animation:cb .7s steps(1) infinite}
+@keyframes cb{50%{opacity:0}}
+body.intro-on .wrap{opacity:0;transform:translateY(18px) scale(.98)}
+.wrap{transition:opacity .9s ease .15s,transform .9s ease .15s}
+.tag{display:block;margin-top:6px;font-size:13px;letter-spacing:4px;text-transform:uppercase;color:var(--ac);font-weight:800;direction:ltr}
+.soc{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:16px}
+.soc a{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid color-mix(in srgb,var(--ac) 55%,transparent);background:var(--card);color:var(--ac);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);transition:transform .15s}
+.soc a:active{transform:scale(.93)}
+.soc svg{width:24px;height:24px}
+.soc a.ip{width:auto;padding:0 16px;gap:8px;border-radius:var(--br);font-weight:700;font-size:14px}
+.gal{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gal figure{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:4/3;background:#000;cursor:pointer;border:1px solid var(--line)}
+.gal figure:first-child{grid-column:1/-1;aspect-ratio:16/10}
+.gal img{width:100%;height:100%;object-fit:cover;display:block}
+#lb{position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.92);display:none;align-items:center;justify-content:center;padding:14px}
+#lb.on{display:flex}
+#lb img{max-width:100%;max-height:100%;border-radius:10px}
 </style>
 </head>
-<body>
+<body class="intro-on">
+<div id="intro" aria-hidden="true"><div class="t"><span id="introT"></span><i></i></div></div>
 <div class="bgimg" id="bgimg"></div>
 <div class="bgdim"></div>
 
 <main class="wrap">
   <header class="head">
-    <div class="av" id="av" role="img" aria-label="عبدالرحمن طارق"></div>
+    <div class="av" id="av" role="img" aria-label="Abdelrahman Tarek"></div>
     <div>
-      <h1 class="name">عبدالرحمن طارق</h1>
+      <h1 class="name">Abdelrahman Tarek</h1>
+      <span class="tag">Real Estate</span>
       <span class="role">مستشار مبيعات عقارية</span>
       <p class="bio">بدوّر لك على وحدتك المناسبة بأفضل سعر وأنسب نظام سداد.. ابعتلي وأنا أرد عليك على طول.</p>
     </div>
@@ -124,6 +147,27 @@ body.edit .dz{display:block}
     <button class="btn" id="saveBtn"><svg class="ic"><use href="#i-user"/></svg>احفظ رقمي</button>
     <button class="btn wide" id="shareBtn"><svg class="ic"><use href="#i-share"/></svg>ابعت الصفحة لحد</button>
   </div>
+
+  <nav class="soc" aria-label="Social">
+    <a href="https://www.facebook.com/share/18Xzf4k8Zf/" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M13.5 22v-8.2h2.8l.5-3.3h-3.3V8.6c0-.9.4-1.7 1.8-1.7h1.6V4.1S15.6 3.9 14.4 3.9c-2.5 0-4.1 1.5-4.1 4.2v2.4H7.6v3.3h2.7V22z"/></svg></a>
+    <a href="https://www.instagram.com/abdelrahmantarek200?evlk=cmRncnp5Ynoyczhp" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" d="M7 3h10a4 4 0 0 1 4 4v10a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4zm5 5.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7z"/><circle cx="17.4" cy="6.6" r="1.2" fill="currentColor"/></svg></a>
+    <a href="https://wa.me/201124467969" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24"><use href="#i-wa"/></svg></a>
+    <a id="tgBtn" href="#" target="_blank" rel="noopener" aria-label="Telegram" style="display:none"><svg viewBox="0 0 24 24"><path fill="currentColor" d="M21.5 4.3 2.9 11.5c-1.3.5-1.3 1.2-.2 1.5l4.7 1.5 1.8 5.6c.2.6.4.8.9.8.4 0 .6-.2.9-.4l2.3-2.2 4.7 3.5c.9.5 1.5.2 1.7-.8L22.6 5.7c.3-1.2-.5-1.8-1.1-1.4zM9 13.8l9.2-5.8c.4-.3.8-.1.5.2l-7.600 6.9-.3 3.200z"/></svg></a>
+    <a class="ip" href="https://ipn.eg/S/abdo2468asd/instapay/5sw42P" target="_blank" rel="noopener" aria-label="InstaPay"><svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M3 7h18v12H3zM3 11h18M7 15h3"/></svg>InstaPay</a>
+  </nav>
+
+  <section class="card">
+    <h3><svg class="ic"><use href="#i-home"/></svg>عقارات متاحة</h3>
+    <div class="gal" id="gal">
+      <figure><img src="gal1.jpg" alt="Villa" loading="lazy"></figure>
+      <figure><img src="gal2.jpg" alt="The Median Residences" loading="lazy"></figure>
+      <figure><img src="gal3.jpg" alt="The Median Residences" loading="lazy"></figure>
+      <figure><img src="gal4.jpg" alt="The Butterfly" loading="lazy"></figure>
+      <figure><img src="gal5.jpg" alt="Taj City" loading="lazy"></figure>
+      <figure><img src="gal6.jpg" alt="Talala New Cairo" loading="lazy"></figure>
+      <figure><img src="gal7.jpg" alt="Residential building with pool and padel court" loading="lazy"></figure>
+    </div>
+  </section>
 
   <section class="card">
     <h3><svg class="ic"><use href="#i-home"/></svg>بتدوّر على إيه؟</h3>
@@ -145,6 +189,7 @@ body.edit .dz{display:block}
 </main>
 
 <div class="toast" id="toast"></div>
+<div id="lb"><img alt=""></div>
 
 <!-- لوحة التصميم: تظهر بس لما الرابط يكون فيه ?edit -->
 <button class="dz-fab" id="dzFab"><svg class="ic"><use href="#i-brush"/></svg>صمّم صفحتك</button>
@@ -268,16 +313,21 @@ $("#reqBtn").onclick = () => {
 $("#saveBtn").onclick = async () => {
   let photo = "";
   try { const b = await (await fetch(AV)).blob(); photo = await new Promise(r => { const f = new FileReader(); f.onload = () => r(String(f.result).split(",")[1]); f.readAsDataURL(b); }); } catch(e){}
-  const v = ["BEGIN:VCARD","VERSION:3.0","N:Tarek;Abdelrahman;;;","FN:عبدالرحمن طارق - Abdelrahman Tarek","TITLE:مستشار مبيعات عقارية","TEL;TYPE=CELL:+201124467969","URL:" + pageURL(),photo ? "PHOTO;ENCODING=b;TYPE=JPEG:" + photo : "","END:VCARD"].filter(Boolean).join("\r\n");
+  const v = ["BEGIN:VCARD","VERSION:3.0","N:Tarek;Abdelrahman;;;","FN:Abdelrahman Tarek","TITLE:مستشار مبيعات عقارية","TEL;TYPE=CELL:+201124467969","URL:" + pageURL(),photo ? "PHOTO;ENCODING=b;TYPE=JPEG:" + photo : "","END:VCARD"].filter(Boolean).join("\r\n");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([v], {type:"text/vcard"})); a.download = "Abdelrahman-Tarek.vcf";
   document.body.appendChild(a); a.click(); a.remove(); toast("افتح الملف واحفظ الرقم ✔");
 };
 $("#shareBtn").onclick = async () => {
-  const data = {title:"عبدالرحمن طارق | مستشار مبيعات عقارية", url: pageURL()};
+  const data = {title:"Abdelrahman Tarek | مستشار مبيعات عقارية", url: pageURL()};
   if (navigator.share){ try { await navigator.share(data); } catch(e){} }
   else { try { await navigator.clipboard.writeText(data.url); toast("اتنسخ الرابط ✔"); } catch(e){} }
 };
+
+const TELEGRAM = "";  // ضع رابط تليجرام هنا (مثال https://t.me/username) وهيظهر الزر
+if (TELEGRAM){ const t = $("#tgBtn"); t.href = TELEGRAM; t.style.display = "flex"; }
+$("#gal").onclick = e => { const i = e.target.closest("img"); if (!i) return; $("#lb img").src = i.src; $("#lb").classList.add("on"); };
+$("#lb").onclick = () => $("#lb").classList.remove("on");
 
 /* ===== لوحة التصميم ===== */
 if (EDIT){
@@ -315,6 +365,17 @@ if (EDIT){
   };
   sync(); setTimeout(open, 600);
 }
+
+/* مقدمة: الاسم بتأثير كتابة وبعدها الصفحة. لمسة = تخطي */
+(function(){
+  const B = document.body, I = document.getElementById("intro");
+  const done = () => { if (!B.classList.contains("intro-on")) return; B.classList.remove("intro-on"); I.classList.add("out"); setTimeout(() => I.remove(), 900); };
+  if (EDIT || matchMedia("(prefers-reduced-motion: reduce)").matches){ B.classList.remove("intro-on"); I.remove(); return; }
+  const txt = "Abdelrahman Tarek", el = document.getElementById("introT"); let i = 0;
+  I.addEventListener("click", done);
+  setTimeout(function step(){ if (!B.classList.contains("intro-on")) return; el.textContent = txt.slice(0, ++i); if (i < txt.length) setTimeout(step, 85); else setTimeout(done, 900); }, 500);
+  setTimeout(done, 6000);
+})();
 </script>
 <script src="/k.js" defer></script>
 </body>
