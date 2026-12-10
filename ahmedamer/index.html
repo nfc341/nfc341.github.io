@@ -3116,14 +3116,23 @@ function loyText(){
 }
 /* كارت الولاء بقى على نعيماً (١٠ ديسمبر ٢٠٢٦): النقطة بتتسجل لوحدها لما الصنايعي يقفل الفاتورة بكارت الزبون —
    نفس الكارت اللي بيتمسح في المحل. الزبون أول مرة يكتب اسمه ورقمه بس، وبعد كده الكارت بيفتح على طول. */
-const NAEEMAN_CARD = "https://naeeman-seven.vercel.app/#shop-SALONAMER";
+const NAEEMAN_CARD = "https://naeeman-seven.vercel.app/#join-SALONAMER";
 function loyaltyCard(){
   const stamps = Array.from({length:LOY_N},(_,i)=>{ const last = i === LOY_N - 1;
     return `<span class="${last ? "free" : ""}"><svg><use href="#${last?"i-gift":"i-cut"}"/></svg></span>`; }).join("");
   return `<div class="offer glass"><h3>${t("loyaltyT")}</h3><p>${esc(loyText())}</p><div class="stamps">${stamps}</div>
-    <a class="btn block" href="${NAEEMAN_CARD}" target="_blank" rel="noopener" style="margin-top:12px;text-align:center">${LANG==="ar" ? "🎟️ افتح كارت الولاء" : "🎟️ Open loyalty card"}</a>
-    <p class="mut" style="font-size:12.5px;margin-top:8px">${LANG==="ar" ? "أول مرة: اسمك ورقمك بس — وبعد كده بيفتح على طول. وريه للصنايعي وهو بيقفل الحساب" : "First time: just your name and number — then it opens right away. Show it to the barber when paying"}</p></div>`;
+    <div class="loy-row" style="margin-top:12px"><input class="inp" data-nmin type="tel" inputmode="numeric" dir="ltr" placeholder="${t("loyPh")}" value="${esc(LOY.phone)}">
+      <button class="btn" data-nmgo style="white-space:nowrap">${LANG==="ar" ? "🎟️ افتح كارتي" : "🎟️ Open my card"}</button></div>
+    <p class="mut" style="font-size:12.5px;margin-top:8px">${LANG==="ar" ? "اكتب رقمك وافتح كارتك — أول مرة هيطلب اسمك بس، وبعد كده بيفتح على طول. وريه للصنايعي وهو بيقفل الحساب" : "Enter your number to open your card — first time it only asks your name. Show it to the barber when paying"}</p></div>`;
 }
+document.addEventListener("click", e => {
+  const go = e.target.closest("[data-nmgo]"); if (!go) return;
+  const inp = go.parentElement.querySelector("[data-nmin]"), p = normPhone(inp.value);
+  if (!okPhone(p)){ toast(t("loyBad")); return inp.focus(); }
+  LOY.phone = p; ls.set("aa_phone", p);
+  window.open(NAEEMAN_CARD + "-" + p, "_blank", "noopener");
+});
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("[data-nmin]")) e.target.parentElement.querySelector("[data-nmgo]").click(); });
 /* ===== عدّاد الولاء على موبايل أحمد (أول الرئيسية) =====
    أحمد يكتب أول كام رقم أو الاسم ← يظهر الزبون بعدد حلاقاته ← الكارت ينوّر قدام الزبون ← «سجّل حلاقة»
    الأسامي متخزنة على موبايل أحمد بس (aa_lyCust)، والعدّ الحقيقي من برنامج جوجل */
