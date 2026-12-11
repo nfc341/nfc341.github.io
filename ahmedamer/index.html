@@ -3117,6 +3117,7 @@ function loyText(){
 /* كارت الولاء بقى على نعيماً (١٠ ديسمبر ٢٠٢٦): النقطة بتتسجل لوحدها لما الصنايعي يقفل الفاتورة بكارت الزبون —
    نفس الكارت اللي بيتمسح في المحل. الزبون أول مرة يكتب اسمه ورقمه بس، وبعد كده الكارت بيفتح على طول. */
 const NAEEMAN_CARD = "https://naeeman-seven.vercel.app/#join-SALONAMER";
+const NAEEMAN_SHOP = "https://naeeman-seven.vercel.app/#shop-SALONAMER";
 function loyaltyCard(){
   const stamps = Array.from({length:LOY_N},(_,i)=>{ const last = i === LOY_N - 1;
     return `<span class="${last ? "free" : ""}"><svg><use href="#${last?"i-gift":"i-cut"}"/></svg></span>`; }).join("");
@@ -3449,17 +3450,15 @@ function openAdmin(sec){
       <div class="gal-adm">${d.gallery.map((g,k)=>`<div style="background-image:url('${g}')"><button data-del="gallery.${k}">×</button></div>`).join("")}</div>`;
   }
   if (sec === "loyalty"){
+    /* كارت الولاء بقى في نعيماً بس (١١ ديسمبر ٢٠٢٦) — مفيش تسجيل حلاقة من هنا علشان مايبقاش فيه خطين.
+       الحلاقة بتتعدّ لوحدها لما الفاتورة تتقفل في نعيماً، والزبون اللي بيفتح كارته من الصفحة دي بيتسجّل في نعيماً نفسه. */
+    const n = Object.keys(lyCustGet()).length;
     body = `<div class="adm-item glass">
-      <label>زباينك (دوس على الاسم)</label>
-      <input class="inp" id="lyFind" placeholder="🔎 ابحث بالاسم أو الرقم">
-      <div class="ly-cust" id="lyCust"></div>
-      <label style="margin-top:10px">رقم موبايل الزبون</label>
-      <input class="inp" id="lyPhone" type="tel" inputmode="numeric" dir="ltr" placeholder="01xxxxxxxxx" value="${esc(ls.get("aa_lyLast",""))}">
-      <input class="inp ly-name" id="lyName" placeholder="اسم الزبون (أول مرة بس)">
-      <div class="two"><button class="btn block" id="lyAdd">✂️ سجّل حلاقة</button><button class="btn ghost block" id="lyChk">شوف كارته</button></div>
-      <div id="lyOut" class="mut" style="text-align:center;padding:10px 0;line-height:1.9"></div>
-      <button class="btn ghost block" id="lyUndo" style="font-size:13px">↩︎ شيل آخر حلاقة (لو سجلتها غلط)</button>
-      <p class="mut" style="font-size:12px;line-height:1.8">كل ما الزبون يحلق، اكتب رقمه ودوس «سجّل حلاقة». بعد ٥ حلاقات، المرة السادسة هتطلعلك «الحلاقة دي مجانًا» والكارت يبدأ من الأول لوحده.</p></div>`;
+      <label>كارت الولاء بقى في نعيماً ✓</label>
+      <p class="mut" style="font-size:13px;line-height:1.9">الزبون اللي بيفتح كارته من صفحتك بيتسجّل في نعيماً، والحلاقة بتتعدّ لوحدها لما الفاتورة تتقفل هناك. ابحث عن أي زبون بأول كام رقم من رقمه من نعيماً ← الحسابات ← كروت الولاء.</p>
+      <a class="btn block" href="${NAEEMAN_SHOP}" target="_blank" rel="noopener">🎟️ افتح كروت الولاء في نعيماً</a>
+      ${n ? `<button class="btn ghost block" id="lyMove" style="margin-top:8px">⬆️ انقل أسامي زباينك (${nf(n)}) لنعيماً</button>
+      <p class="mut" style="font-size:12px;line-height:1.8">مرة واحدة بس، من الموبايل ده (الأسامي متخزنة عليه). اللي في نعيماً باسم «زبون» هياخد اسمه، والحلاقات بتاخد الأكبر ومابتتجمعش.</p>` : ""}</div>`;
   }
   if (sec === "stats"){
     body = `<div id="stBox" class="mut" style="text-align:center;padding:30px 0">لحظة.. بجيب الأرقام</div>`;
@@ -3638,56 +3637,14 @@ function lyCustSave(p, name){
   ls.set("aa_lyCust", JSON.stringify(c));
 }
 function bindLoyAdmin(){
-  const out = $("#lyOut");
-  const drawCust = () => {
-    const q = normPhone($("#lyFind").value) || "", qn = $("#lyFind").value.trim();
-    const cur = normPhone($("#lyPhone").value), c = lyCustGet();
-    const list = Object.keys(c).map(p => Object.assign({p}, c[p]))
-      .filter(x => !qn || (x.name && x.name.includes(qn)) || (q && x.p.includes(q)))
-      .sort((a,b) => b.t - a.t).slice(0, 60);
-    $("#lyCust").innerHTML = list.length ? list.map(x => `<button data-lyp="${x.p}" class="${x.p === cur ? "on" : ""}">${esc(x.name || "من غير اسم")}<small>${x.p}</small></button>`).join("")
-      : `<span class="mut" style="font-size:12px">${Object.keys(c).length ? "مفيش زبون بالاسم ده" : "أول ما تسجّل حلاقة لزبون، اسمه هيتحفظ هنا"}</span>`;
+  const mv = $("#lyMove"); if (!mv) return;
+  mv.onclick = () => {
+    const c = lyCustGet();
+    const rows = Object.keys(c).filter(okPhone).map(p => [p, (c[p].name || "").trim(), c[p].n || 0]);
+    if (!rows.length) return toast("مفيش زباين متسجلين على الموبايل ده");
+    const b64 = btoa(unescape(encodeURIComponent(JSON.stringify(rows)))).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");
+    window.open("https://naeeman-seven.vercel.app/#import-SALONAMER-" + b64, "_blank", "noopener");
   };
-  const syncName = () => {
-    const p = normPhone($("#lyPhone").value), c = lyCustGet()[p];
-    const nm = $("#lyName");
-    if (okPhone(p) && c && c.name){ nm.value = c.name; nm.classList.add("hidden"); }
-    else { if (nm.classList.contains("hidden")) nm.value = ""; nm.classList.remove("hidden"); }
-    drawCust();
-  };
-  $("#lyCust").onclick = e => { const b = e.target.closest("[data-lyp]"); if (!b) return; $("#lyPhone").value = b.dataset.lyp; syncName(); $("#lyChk").click(); };
-  $("#lyFind").oninput = drawCust;
-  $("#lyPhone").addEventListener("input", syncName);
-  syncName();
-  const show = r => {
-    if (r.free){ out.innerHTML = `<div class="loy-big">🎁</div><b style="color:var(--ac);font-size:18px">الحلاقة دي مجانًا</b><br>الكارت رجع من الأول`; return; }
-    const n = r.n || 0;
-    out.innerHTML = `<div class="loy-big">${nf(n)} / ${nf(LOY_N - 1)}</div>` + (n >= LOY_N - 1 ? `<b style="color:var(--ac)">الحلاقة الجاية مجانًا 🎉</b>` : `فاضله ${nf(LOY_N - 1 - n)} وياخد السادسة مجانًا`);
-  };
-  const run = async (op, btn) => {
-    const p = normPhone($("#lyPhone").value);
-    if (!okPhone(p)) return toast("اكتب رقم صح (١١ رقم)");
-    if (!hasAPI()) return toast("محتاج الربط ببرنامج جوجل");
-    if (op === "undo" && !confirm("هتشيل آخر حلاقة من كارت " + p + ". متأكد؟")) return;
-    const nm = $("#lyName").value.trim(), known = lyCustGet()[p];
-    if (op === "add" && !(known && known.name) && !nm){ toast("اكتب اسم الزبون الأول"); return $("#lyName").focus(); }
-    ls.set("aa_lyLast", p); btn.disabled = true; out.textContent = "لحظة...";
-    try {
-      let r = await loyStamp(p, op);
-      if (r.ok){
-        if (op === "add" || known || nm) lyCustSave(p, nm); lyCustSetN(p, r.n || 0);
-        const who = (lyCustGet()[p] || {}).name;
-        show(r); if (who) out.insertAdjacentHTML("afterbegin", `<b style="font-size:16px">${esc(who)}</b><br>`);
-        if (op === "add") toast(r.free ? "مجانًا 🎁" : "اتسجلت ✔"); syncName();
-      }
-      else out.textContent = r.error === "unknown" ? "حدّث كود برنامج جوجل الأول" : r.error === "auth" ? "ادخل لوحة التحكم تاني" : "حصلت مشكلة";
-    } catch(e){ out.textContent = "مفيش اتصال بالإنترنت"; }
-    btn.disabled = false;
-  };
-  $("#lyAdd").onclick = e => run("add", e.currentTarget);
-  $("#lyChk").onclick = e => run("check", e.currentTarget);
-  $("#lyUndo").onclick = e => run("undo", e.currentTarget);
-  $("#lyPhone").onkeydown = e => { if (e.key === "Enter") $("#lyAdd").click(); };
 }
 
 /* ===== لوحة التفاعل ===== */
